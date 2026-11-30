@@ -335,11 +335,11 @@ export class LtiDashboardComponent implements AfterViewInit {
     this.ltiService.createAppHandoff().subscribe({
       next: ({username, authToken}) => {
         const signInUrl = new URL('/sign_in', window.location.origin);
-        signInUrl.searchParams.set('username', username);
-        signInUrl.searchParams.set('authToken', authToken);
         if (returnTo) {
           signInUrl.searchParams.set('returnTo', returnTo);
         }
+        // After the #, so the one-time token isn't sent to the web server
+        signInUrl.hash = new URLSearchParams({authToken, username}).toString();
         appWindow.location.replace(signInUrl.toString());
       },
       error: (error) => {

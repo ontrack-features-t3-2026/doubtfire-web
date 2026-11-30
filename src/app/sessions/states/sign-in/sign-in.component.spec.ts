@@ -9,6 +9,7 @@ import {UserService} from 'src/app/api/services/user.service';
 import {AlertService} from 'src/app/common/services/alert.service';
 import {DoubtfireConstants} from 'src/app/config/constants/doubtfire-constants';
 import {GlobalStateService} from 'src/app/projects/states/index/global-state.service';
+import {takeSignInCallbackFromUrl} from 'src/app/sessions/sign-in-callback';
 import {SignInComponent} from './sign-in.component';
 
 const emptyProvider = {};
@@ -58,15 +59,35 @@ describe('SignInComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('removes a one-time token from history before attempting sign-in', () => {
+  it('signs in with the one-time token from after the #, which is gone from the address bar', () => {
+    const originalUrl = window.location.href;
+    try {
+      window.history.replaceState({}, '', '/sign_in#authToken=one-time-token&username=user');
+
+      // main.ts does this before Angular starts
+      takeSignInCallbackFromUrl();
+      component.ngOnInit();
+
+      expect(component.authToken).toBe('one-time-token');
+      expect(component.username).toBe('user');
+      expect(window.location.pathname + window.location.search + window.location.hash).toBe(
+        '/sign_in',
+      );
+    } finally {
+      window.history.replaceState({}, '', originalUrl);
+    }
+  });
+
+  it('still signs in from an old link with the token in the query string', () => {
     const originalUrl = window.location.href;
     try {
       window.history.replaceState({}, '', '/sign_in?authToken=one-time-token&username=user');
 
+      takeSignInCallbackFromUrl();
       component.ngOnInit();
 
       expect(component.authToken).toBe('one-time-token');
-      expect(window.location.pathname + window.location.search).toBe('/sign_in?username=user');
+      expect(window.location.pathname + window.location.search).toBe('/sign_in');
     } finally {
       window.history.replaceState({}, '', originalUrl);
     }

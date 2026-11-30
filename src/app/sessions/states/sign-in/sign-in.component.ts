@@ -7,6 +7,7 @@ import {UserService} from 'src/app/api/services/user.service';
 import {AlertService} from 'src/app/common/services/alert.service';
 import {DoubtfireConstants} from 'src/app/config/constants/doubtfire-constants';
 import {GlobalStateService} from 'src/app/projects/states/index/global-state.service';
+import {consumeSignInCallback} from 'src/app/sessions/sign-in-callback';
 
 // Add fallback to check url for query parameters
 type IParams = Record<string, string>;
@@ -73,16 +74,11 @@ export class SignInComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const currentUrl = new URL(window.location.href);
-    const oneTimeToken = currentUrl.searchParams.get('authToken');
-    if (oneTimeToken !== null) {
-      this.authToken = oneTimeToken;
-      currentUrl.searchParams.delete('authToken');
-      window.history.replaceState(
-        window.history.state,
-        '',
-        `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`,
-      );
+    // main.ts already took the one-time token out of the URL
+    const callback = consumeSignInCallback();
+    if (callback) {
+      this.authToken = callback.authToken;
+      this.username = callback.username || this.username;
     }
 
     this.authService.afterAuthCall((result) => {

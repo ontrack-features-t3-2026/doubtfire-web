@@ -3,6 +3,10 @@ import {enableProdMode, provideZoneChangeDetection} from '@angular/core';
 import {platformBrowserDynamic} from '@angular/platform-browser-dynamic';
 import {environment} from 'src/environments/environment';
 import {DoubtfireAngularModule} from './app/doubtfire-angular.module';
+import {takeSignInCallbackFromUrl} from './app/sessions/sign-in-callback';
+
+// Before Sentry starts, so the one-time sign-in token is never in a recorded URL
+takeSignInCallbackFromUrl();
 
 Object.assign(window, {pdfWorkerSrc: '/assets/pdfjs/pdf.worker.min.js'});
 
