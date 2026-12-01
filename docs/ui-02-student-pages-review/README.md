@@ -71,6 +71,42 @@ The T2 changes should be tested for compatibility before being integrated into `
 | Accessibility | T2 includes additional accessibility attributes | Better support for assistive technology |
 | Responsive layout | T2 includes responsive layout structures | Potentially better mobile experience |
 
+
+### Regression Risk — Units You Observe
+
+The current `11.1.x` Student Home includes a "Units you observe" section. The T2 redesign appears to remove this section.
+
+Replacing the current Home layout with the T2 version could cause students to lose access to observed units.
+
+**Recommendation:** Preserve the existing "Units you observe" section, including its visibility conditions and navigation, when adapting the T2 redesign. Verify this functionality with suitable student test data before release.
+
+
+### Navigation Shortcuts and Dependencies
+
+The T2 redesign adds several direct navigation shortcuts to Student Home. These are new entry points on the Home page, but they are not necessarily new features.
+
+**Existing navigation in `11.1.x`:**
+- All units: `/view-all-units`
+- Previous units: `/view-all-projects`
+- Unit task inbox: `/units/{unitId}/tasks/inbox`
+- Project dashboard: `/projects/{projectId}/dashboard`
+
+**Additional shortcuts in T2:**
+- Unit Hub: `/unit-hub`
+- Dashboard: `/dashboard`
+- Task Planner: `/projects/{projectId}/plan`
+- Unit Students: `/units/{unitId}/students`
+
+**Route and component dependencies:**
+
+- Dashboard: A `dashboard` route exists in the current `app.routes.ts`.
+- Task Planner: A `plan` route referencing `ProjectPlanComponent` exists. Its parent route and project ID requirements must be preserved.
+- Unit Hub: No matching route was found in the initial `11.1.x` TypeScript search. Its destination must be confirmed before adding this shortcut.
+- Unit Students: The exact unit-level students route and required component were not confirmed by the initial search. Further verification is required.
+
+**Recommendation:** Port useful shortcuts only after confirming their destination routes, components, required IDs and user permissions. Preserve existing navigation and the "Units you observe" section. Do not assume all T2 shortcuts work in `11.1.x` without testing.
+
+
 ### Recommendations
 
 **Port**
@@ -119,10 +155,33 @@ Source-code screenshots:
 |---|---|---|
 | Theme colours | T2 uses more shared theme colours instead of fixed colours | Improved theme consistency |
 | Task Planner | T2 changes the arrangement of planning and grade information | Clearer organisation |
-| Target grade | T2 uses a dropdown instead of circular selection buttons | Potentially simpler interface |
+| Grade controls | Current `11.1.x` uses grade-information buttons, while T2 introduces a target-grade dropdown | These controls serve different purposes; this is a behavioural change, not just a visual improvement |
 | Progress layout | T2 rearranges Progress Burndown and Task Statuses | Easier access to progress information |
 | Responsive design | T2 introduces container-responsive styling | More flexible layout |
-| Peer Progress | T2 contains a conditional Peer Progress component | Additional progress information where permitted |
+| Peer Progress | T2 includes a demo-only Peer Progress dashboard component | Requires further integration and testing before production use |
+
+
+### Grade Controls — Behavioural Difference
+
+The current `11.1.x` dashboard contains grade-information buttons, while the T2 redesign introduces a target-grade dropdown.
+
+These controls serve different purposes. Therefore, the T2 dropdown should not be treated as a direct visual replacement for the existing buttons.
+
+**Regression risk:** Replacing the current controls without checking their behaviour could remove existing grade-related functionality.
+
+**Recommendation:** Preserve the existing grade-information functionality. Review the T2 target-grade dropdown separately and verify its behaviour, data dependencies and compatibility before integration.
+
+
+### Peer Progress — Demo-Only Component
+
+The T2 redesign includes a Peer Progress dashboard component. However, this component is currently demo-only and is not ready for production use.
+
+**Integration risk:** The component requires further integration with the current `11.1.x` application. Its data sources, permissions and behaviour must be verified.
+
+**Recommendation:** Do not port Peer Progress directly into production. Review its dependencies, complete the necessary integration and test it with appropriate student data before considering implementation.
+
+**Priority:** Further investigation required.
+
 
 ### Recommendations
 
