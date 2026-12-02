@@ -142,6 +142,18 @@ Source-code screenshots:
 - [T2 Student Home — Part 1](screenshots/student-home-t2-part-1.png)
 - [T2 Student Home — Part 8](screenshots/student-home-t2-part-8.png)
 
+### Dashboard Route Dependencies — Clarification
+
+In the current `11.1.x` implementation, the project dashboard is accessed through the nested route `/projects/:projectId/dashboard`.
+
+The T2 redesign introduces a separate top-level `/dashboard` route for the cross-unit dashboard.
+
+These routes serve different purposes. The T2 `/dashboard` route is not a direct replacement for the existing project dashboard.
+
+**Regression risk:** Replacing the existing project dashboard navigation with `/dashboard` could change student navigation behaviour or remove access to project-specific information.
+
+**Recommendation:** Preserve `/projects/:projectId/dashboard` and its existing functionality. Review the T2 cross-unit `/dashboard` route and its component dependencies separately before integration into `11.1.x`.
+
 ## 4. Student Dashboard Review
 
 ### Files Reviewed
