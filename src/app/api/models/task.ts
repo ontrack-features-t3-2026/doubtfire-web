@@ -925,7 +925,11 @@ export class Task extends Entity {
     );
   }
 
-  public processTaskStatusChange(expectedStatus: TaskStatusEnum, alerts: AlertService) {
+  public processTaskStatusChange(
+    expectedStatus: TaskStatusEnum,
+    alerts: AlertService,
+    suppressSuccessAlert: boolean = false,
+  ) {
     if (this.inTimeExceeded() && !this.isPastDeadline()) {
       alerts.message(
         'You have submitted after the deadline for feedback. Your task will not be reviewed by a tutor. It is now your responsibility to ensure this task meets the required standard.',
@@ -935,7 +939,7 @@ export class Task extends Entity {
 
     if (this.status !== expectedStatus) {
       alerts.message(`Status changed to ${this.statusLabel()}.`, 4000);
-    } else {
+    } else if (!suppressSuccessAlert) {
       alerts.success(`Status changed to ${this.statusLabel()}.`);
     }
     this.getSubmissionDetails().subscribe();
