@@ -12,7 +12,7 @@
       <mat-spinner color="accent" diameter="100" strokeWidth="2"></mat-spinner>
     </div>
 
-    @if (!loading && (!task || task.comments.length === 0)) {
+    @if (task && !loading && task.comments.length === 0) {
       <div
         class="flex size-full flex-col items-center justify-center px-3 text-center"
         role="status"
