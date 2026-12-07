@@ -1,9 +1,11 @@
 @use 'theme' as *;
 
 ::ng-deep .unit-dropdown-menu.mat-mdc-menu-panel {
-  max-width: 400px !important;
-  min-width: 400px !important;
-  width: 400px !important;
+  // 400px, or the screen width minus 16px if that is smaller, so the unit
+  // switcher isn't cut off on phones narrower than about 416px.
+  max-width: min(400px, calc(100vw - 16px)) !important;
+  min-width: min(400px, calc(100vw - 16px)) !important;
+  width: min(400px, calc(100vw - 16px)) !important;
 }
 
 ::ng-deep .mdc-list-item__primary-text {
