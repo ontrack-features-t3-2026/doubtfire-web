@@ -81,6 +81,59 @@ describe('TaskCommentsViewerComponent', () => {
     expect(fetchComments).toHaveBeenCalledWith(displayedTask, false);
   });
 
+  it('keeps the empty state hidden while comments for a newly selected task are loading', () => {
+    vi.useFakeTimers();
+
+    try {
+      const project = {
+        id: 5,
+        unit: {id: 20, currentUserIsStaff: false},
+      } as Project;
+
+      const createTask = (id: number) =>
+        ({
+          comments: [],
+          definition: {id},
+          project,
+          commentCache: new Map(),
+          refreshCommentData: vi.fn(),
+        }) as unknown as Task;
+
+      const firstTask = createTask(1);
+      const secondTask = createTask(2);
+      const pendingComments: Subject<never[]> = new Subject();
+
+      component.task = firstTask;
+      component.ngOnChanges({
+        task: new SimpleChange(undefined, firstTask, true),
+      });
+
+      vi.advanceTimersByTime(100);
+      expect(component.loading).toBe(false);
+
+      taskCommentServiceStub.fetchAll.mockReturnValueOnce(pendingComments);
+
+      component.task = secondTask;
+      component.ngOnChanges({
+        task: new SimpleChange(firstTask, secondTask, false),
+      });
+
+      expect(component.loading).toBe(true);
+
+      component.fetchComments(firstTask, false);
+      vi.advanceTimersByTime(100);
+      expect(component.loading).toBe(true);
+
+      pendingComments.next([]);
+      pendingComments.complete();
+
+      vi.advanceTimersByTime(100);
+      expect(component.loading).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('loads unit and task feedback templates for staff', () => {
     const project = {
       id: 5,

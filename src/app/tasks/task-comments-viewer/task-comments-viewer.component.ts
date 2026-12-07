@@ -118,6 +118,7 @@ export class TaskCommentsViewerComponent implements OnChanges, OnDestroy {
     if (changes.task) {
       // Must have project for task to be mapped
       if (changes.task.currentValue?.project != null) {
+        this.loading = true;
         this.project = changes.task.currentValue.project;
         this.fetchComments(this.task, true, true);
       } else {
@@ -212,6 +213,10 @@ export class TaskCommentsViewerComponent implements OnChanges, OnDestroy {
         );
 
       setTimeout(() => {
+        if (this.task !== task) {
+          return;
+        }
+
         this.loading = false;
         this.scrollDown();
         if (useCache && fetchAfterCache) {

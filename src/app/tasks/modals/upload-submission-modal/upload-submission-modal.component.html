@@ -1,5 +1,10 @@
 <div class="flex items-center justify-between">
-  <h2 mat-dialog-title>Submit {{ task.definition.abbreviation }} {{ task.definition.name }}</h2>
+  <div class="flex flex-col">
+    <h2 mat-dialog-title>Submit {{ task.definition.abbreviation }} {{ task.definition.name }}</h2>
+    @if (task.localDueDate(); as dueDate) {
+      <p class="text-sm text-gray-600">Due {{ dueDate | date: 'EEE d MMM' }}</p>
+    }
+  </div>
   <mat-form-field appearance="outline" class="my-2.5 mt-[22px] mr-6 w-full lg:max-w-sm">
     <mat-label>Submission type</mat-label>
     <mat-select
