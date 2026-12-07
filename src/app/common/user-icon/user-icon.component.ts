@@ -72,9 +72,21 @@ export class UserIconComponent implements AfterViewInit, OnChanges {
 
   constructor(private userService: UserService) {}
 
-  private async backgroundUrl(): Promise<string> {
-    const hash = await this.sha256(this.email?.trim().toLowerCase() ?? '');
-    return `https://www.gravatar.com/avatar/${hash}.png?default=blank&size=${this.size * 4}`;
+  /**
+   * The Gravatar image URL, or null if it can't be worked out. `crypto.subtle` only
+   * exists on secure origins (HTTPS or localhost), so on plain HTTP the icon shows
+   * just the initials instead of failing to draw.
+   */
+  private async backgroundUrl(): Promise<string | null> {
+    if (!globalThis.crypto?.subtle) {
+      return null;
+    }
+    try {
+      const hash = await this.sha256(this.email?.trim().toLowerCase() ?? '');
+      return `https://www.gravatar.com/avatar/${hash}.png?default=blank&size=${this.size * 4}`;
+    } catch {
+      return null;
+    }
   }
 
   private async sha256(value: string): Promise<string> {
@@ -239,13 +251,15 @@ export class UserIconComponent implements AfterViewInit, OnChanges {
       .attr('fill', 'white')
       .text((d) => d.text);
 
-    svg
-      .append('image')
-      .attr('xlink:href', backgroundUrl)
-      .attr('width', this.size)
-      .attr('height', this.size)
-      .attr('x', 0)
-      .attr('y', 0)
-      .attr('clip-path', `url(#image-clip-${id})`);
+    if (backgroundUrl) {
+      svg
+        .append('image')
+        .attr('xlink:href', backgroundUrl)
+        .attr('width', this.size)
+        .attr('height', this.size)
+        .attr('x', 0)
+        .attr('y', 0)
+        .attr('clip-path', `url(#image-clip-${id})`);
+    }
   }
 }
