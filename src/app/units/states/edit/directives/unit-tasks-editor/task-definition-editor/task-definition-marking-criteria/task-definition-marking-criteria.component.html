@@ -1,0 +1,168 @@
+<div class="flex flex-col gap-3">
+  <f-setting-toggle
+    label="Use marking criteria"
+    [(checked)]="taskDefinition.markingCriteriaEnabled"
+  >
+    Tutors rate each criterion when they mark this task, and must rate them all before they can mark
+    it complete. Students can read the criteria before they submit, and see their ratings once the
+    task is complete. Save the task to apply this switch.
+  </f-setting-toggle>
+
+  @if (!isSavedTask) {
+    <p class="px-2 text-gray-500">Save the task first, then add its marking criteria.</p>
+  } @else {
+    @if (switchedOnWithoutCriteria && !loading) {
+      <div class="callout callout-warning mx-2">
+        Marking criteria are switched on but there are none yet. Tutors will not be asked to rate
+        anything until you add some.
+      </div>
+    }
+
+    @if (loading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    } @else {
+      <ol aria-label="Marking criteria" class="m-0 flex list-none flex-col gap-2 p-0">
+        @for (
+          criterion of criteria;
+          track criterion.id;
+          let i = $index;
+          let first = $first;
+          let last = $last
+        ) {
+          <li class="rounded-lg border border-gray-200 p-3">
+            @if (isEditing(criterion)) {
+              <div class="flex flex-col gap-1">
+                <mat-form-field appearance="outline" class="w-full">
+                  <mat-label>Criterion</mat-label>
+                  <input matInput maxlength="255" required [(ngModel)]="editDraft.title" />
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="w-full">
+                  <mat-label>What tutors look for (optional)</mat-label>
+                  <textarea
+                    matInput
+                    maxlength="1024"
+                    rows="2"
+                    [(ngModel)]="editDraft.description"
+                  ></textarea>
+                </mat-form-field>
+                <div class="flex justify-end gap-2">
+                  <button mat-button type="button" (click)="cancelEdit()">Cancel</button>
+                  <button
+                    color="primary"
+                    mat-flat-button
+                    type="button"
+                    [disabled]="saving || !editDraft.title.trim()"
+                    (click)="saveEdit(criterion)"
+                  >
+                    Save
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <div class="flex items-start gap-2">
+                <span class="mt-0.5 font-semibold text-gray-500">{{ i + 1 }}.</span>
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold">{{ criterion.title }}</div>
+                  @if (criterion.description) {
+                    <p class="m-0 whitespace-pre-line text-gray-600">{{ criterion.description }}</p>
+                  }
+                </div>
+                <div class="flex shrink-0">
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [attr.aria-label]="'Move ' + criterion.title + ' up'"
+                    [disabled]="first || saving"
+                    (click)="move(i, -1)"
+                  >
+                    <mat-icon>arrow_upward</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [attr.aria-label]="'Move ' + criterion.title + ' down'"
+                    [disabled]="last || saving"
+                    (click)="move(i, 1)"
+                  >
+                    <mat-icon>arrow_downward</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [attr.aria-label]="'Edit ' + criterion.title"
+                    [disabled]="saving"
+                    (click)="startEdit(criterion)"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [attr.aria-label]="'Delete ' + criterion.title"
+                    [disabled]="saving"
+                    (click)="confirmDelete(criterion)"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="m-3 text-center text-gray-400">No marking criteria</li>
+        }
+      </ol>
+
+      @if (adding) {
+        <div class="flex flex-col gap-1 rounded-lg border border-gray-200 p-3">
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Criterion</mat-label>
+            <input
+              matInput
+              maxlength="255"
+              placeholder="e.g. Code is well structured"
+              required
+              [(ngModel)]="newDraft.title"
+            />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>What tutors look for (optional)</mat-label>
+            <textarea
+              matInput
+              maxlength="1024"
+              rows="2"
+              [(ngModel)]="newDraft.description"
+            ></textarea>
+          </mat-form-field>
+          <div class="flex justify-end gap-2">
+            <button mat-button type="button" (click)="cancelAdding()">Cancel</button>
+            <button
+              color="primary"
+              mat-flat-button
+              type="button"
+              [disabled]="saving || !newDraft.title.trim()"
+              (click)="addCriterion()"
+            >
+              Add
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="flex flex-col items-center gap-1">
+          <button
+            color="primary"
+            mat-raised-button
+            type="button"
+            [disabled]="atLimit || saving"
+            (click)="startAdding()"
+          >
+            Add criterion
+          </button>
+          <span class="text-sm text-gray-500">
+            {{ criteria.length }} of {{ maxCriteria }} criteria
+          </span>
+        </div>
+      }
+    }
+  }
+</div>

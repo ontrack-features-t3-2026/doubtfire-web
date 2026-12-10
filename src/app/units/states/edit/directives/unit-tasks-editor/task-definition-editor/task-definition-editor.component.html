@@ -141,6 +141,21 @@
     </section>
     <mat-divider class="my-[25px]"></mat-divider>
 
+    <section
+      #sectionElement
+      class="mb-0 scroll-mt-28 rounded-xl bg-white p-2.5"
+      data-section-id="marking-criteria"
+    >
+      <h3>Marking Criteria</h3>
+      <p class="pb-1 font-normal text-gray-500">
+        The criteria tutors rate this task against before marking it complete (up to 6)
+      </p>
+      <f-task-definition-marking-criteria
+        [taskDefinition]="taskDefinition"
+      ></f-task-definition-marking-criteria>
+    </section>
+    <mat-divider class="my-[25px]"></mat-divider>
+
     @if (overseerEnabled) {
       <section
         #sectionElement

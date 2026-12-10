@@ -20,6 +20,7 @@ enum InboxDashboardTab {
   overseer = 3,
   staffNotes = 4,
   tutorNotes = 5,
+  markingCriteria = 6,
 }
 
 @Component({
@@ -51,7 +52,29 @@ export class InboxDashboardComponent implements OnChanges {
   }
 
   onTabChange(event: MatTabChangeEvent): void {
-    this.setSelectedTab(event.index as InboxDashboardTab);
+    this.setSelectedTab(this.tabForIndex(event.index));
+  }
+
+  public get markingCriteriaEnabled(): boolean {
+    return !!this.task?.definition?.markingCriteriaEnabled;
+  }
+
+  /**
+   * Mod Notes and Criteria are only there for some tasks and users, so the
+   * Criteria tab's index is not fixed. Map between tab index and tab.
+   */
+  private tabForIndex(index: number): InboxDashboardTab {
+    if (index === InboxDashboardTab.tutorNotes && !this.canAccessTutorNotes) {
+      return InboxDashboardTab.markingCriteria;
+    }
+    return index as InboxDashboardTab;
+  }
+
+  private indexForTab(tab: InboxDashboardTab): number {
+    if (tab === InboxDashboardTab.markingCriteria && !this.canAccessTutorNotes) {
+      return InboxDashboardTab.tutorNotes;
+    }
+    return tab;
   }
 
   downloadSubmission(): void {
@@ -100,7 +123,7 @@ export class InboxDashboardComponent implements OnChanges {
 
   private setSelectedTab(tab: InboxDashboardTab): void {
     this.currentTab = tab;
-    this.currentIndex = tab;
+    this.currentIndex = this.indexForTab(tab);
     this.visiblePdfUrlChange.emit(this.pdfUrlForTab(tab));
   }
 

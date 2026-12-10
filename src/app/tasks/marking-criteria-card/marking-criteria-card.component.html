@@ -1,0 +1,82 @@
+@if (enabled) {
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Marking criteria</mat-card-title>
+      @if (canRate && criteria.length) {
+        <mat-card-subtitle aria-live="polite">
+          {{ ratedCount }} of {{ criteria.length }} rated{{
+            allRated ? '. Ready to mark complete' : ''
+          }}
+        </mat-card-subtitle>
+      }
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (loading) {
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      } @else if (loadFailed) {
+        <div class="flex items-center gap-2 text-gray-600">
+          <span>The marking criteria could not be loaded.</span>
+          <button mat-button type="button" (click)="reload()">Try again</button>
+        </div>
+      } @else if (!criteria.length) {
+        <p class="text-gray-500">
+          {{
+            canRate
+              ? 'The convenor has not added any criteria to this task yet.'
+              : 'Your tutor will use marking criteria for this task.'
+          }}
+        </p>
+      } @else {
+        @if (!canRate && !isComplete) {
+          <p class="callout callout-info">
+            Your tutor will rate your work against each of these criteria when they mark it. You
+            will see the ratings here once the task is complete.
+          </p>
+        }
+
+        <ol class="m-0 flex list-none flex-col gap-3 p-0">
+          @for (criterion of criteria; track criterion.id; let i = $index) {
+            <li
+              class="flex flex-col gap-1 border-t border-gray-200 pt-3 first:border-t-0 first:pt-0"
+            >
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold">{{ i + 1 }}. {{ criterion.title }}</div>
+                  @if (criterion.description) {
+                    <p class="m-0 whitespace-pre-line text-gray-600">{{ criterion.description }}</p>
+                  }
+                </div>
+
+                @if (showRatings && !canRate) {
+                  <span
+                    class="shrink-0 rounded-full px-2.5 py-0.5 text-sm font-semibold"
+                    [class.bg-gray-100]="!levelFor(criterion)"
+                    [class.bg-green-100]="!!levelFor(criterion)"
+                  >
+                    {{ levelLabel(levelFor(criterion)) }}
+                  </span>
+                }
+              </div>
+
+              @if (canRate) {
+                <mat-button-toggle-group
+                  class="flex-wrap self-start"
+                  hideSingleSelectionIndicator
+                  [attr.aria-label]="'Rating for ' + criterion.title"
+                  [disabled]="savingIds.has(criterion.id)"
+                  [value]="levelFor(criterion)"
+                  (change)="rate(criterion, $event.value)"
+                >
+                  @for (level of levels; track level.value) {
+                    <mat-button-toggle [value]="level.value">{{ level.label }}</mat-button-toggle>
+                  }
+                </mat-button-toggle-group>
+              }
+            </li>
+          }
+        </ol>
+      }
+    </mat-card-content>
+  </mat-card>
+}

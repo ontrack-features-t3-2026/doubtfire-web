@@ -43,6 +43,9 @@
         @if (canAccessTutorNotes) {
           <mat-tab label="Mod Notes"></mat-tab>
         }
+        @if (markingCriteriaEnabled) {
+          <mat-tab label="Criteria"></mat-tab>
+        }
       </mat-tab-group>
 
       <button
@@ -136,6 +139,11 @@
             @if (canAccessTutorNotes) {
               <f-tutor-notes-view [task]="task"></f-tutor-notes-view>
             }
+          </div>
+        }
+        @case (InboxDashboardTab.markingCriteria) {
+          <div class="h-full overflow-auto p-3">
+            <f-marking-criteria-card [canRate]="true" [task]="task"></f-marking-criteria-card>
           </div>
         }
         @case (InboxDashboardTab.similarities) {

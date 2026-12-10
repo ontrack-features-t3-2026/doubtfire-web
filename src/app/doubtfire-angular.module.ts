@@ -2,6 +2,7 @@ import {PickerModule} from '@ctrl/ngx-emoji-mart';
 import {EmojiModule} from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import {
   AreaChartStackedComponent,
+  BarVerticalComponent,
   BarVerticalNormalizedComponent,
   GaugeComponent,
   LineChartComponent,
@@ -320,6 +321,7 @@ import {TutorialsComponent} from './projects/states/tutorials/tutorials.componen
 // import {PrivacyPolicy} from './config/privacy-policy/privacy-policy';
 import {CheckForUpdateService} from './sessions/service-worker-updater/check-for-update.service';
 import {SignInComponent} from './sessions/states/sign-in/sign-in.component';
+import {MarkingCriteriaCardComponent} from './tasks/marking-criteria-card/marking-criteria-card.component';
 import {ExistingSubmissionChoiceModalComponent} from './tasks/modals/existing-submission-choice-modal/existing-submission-choice-modal.component';
 import {FeedbackAppealModalComponent} from './tasks/modals/feedback-appeal-modal/feedback-appeal-modal.component';
 import {GradeTaskModalComponent} from './tasks/modals/grade-task-modal/grade-task-modal.component';
@@ -380,6 +382,7 @@ import {TaskDefinitionDatesComponent} from './units/states/edit/directives/unit-
 import {TaskDefinitionDiscussionPromptsComponent} from './units/states/edit/directives/unit-tasks-editor/task-definition-editor/task-definition-discussion-prompts/task-definition-discussion-prompts.component';
 import {TaskDefinitionEditorComponent} from './units/states/edit/directives/unit-tasks-editor/task-definition-editor/task-definition-editor.component';
 import {TaskDefinitionGeneralComponent} from './units/states/edit/directives/unit-tasks-editor/task-definition-editor/task-definition-general/task-definition-general.component';
+import {TaskDefinitionMarkingCriteriaComponent} from './units/states/edit/directives/unit-tasks-editor/task-definition-editor/task-definition-marking-criteria/task-definition-marking-criteria.component';
 import {TaskDefinitionOptionsComponent} from './units/states/edit/directives/unit-tasks-editor/task-definition-editor/task-definition-options/task-definition-options.component';
 import {OverseerScriptEditorModalComponent} from './units/states/edit/directives/unit-tasks-editor/task-definition-editor/task-definition-overseer/overseer-script-editor-modal/overseer-script-editor-modal.component';
 import {TaskDefinitionOverseerComponent} from './units/states/edit/directives/unit-tasks-editor/task-definition-editor/task-definition-overseer/task-definition-overseer.component';
@@ -398,6 +401,7 @@ import {
   D2lTransferComponent,
   D2lTransferModal,
 } from './units/states/portfolios/d2l-transfer-modal/d2l-transfer.component';
+import {MarkingCriteriaOverviewComponent} from './units/states/portfolios/directives/marking-criteria-overview/marking-criteria-overview.component';
 import {PortfoliosAssessmentComponent} from './units/states/portfolios/directives/portfolios-assessment/portfolios-assessment.component';
 import {PortfoliosListComponent} from './units/states/portfolios/directives/portfolios-list/portfolios-list.component';
 import {PortfoliosPortfolioViewComponent} from './units/states/portfolios/directives/portfolios-portfolio-view/portfolios-portfolio-view.component';
@@ -678,6 +682,9 @@ const DEFAULT_TOOLTIP_OPTIONS: MatTooltipDefaultOptions = {
     UploadGradesComponent,
     DiscussionPromptsComponent,
     TaskDefinitionDiscussionPromptsComponent,
+    TaskDefinitionMarkingCriteriaComponent,
+    MarkingCriteriaCardComponent,
+    MarkingCriteriaOverviewComponent,
     DiscussionPromptsViewComponent,
     TaskPlannerComponent,
     DownloadStaffNotesComponent,
@@ -902,6 +909,7 @@ const DEFAULT_TOOLTIP_OPTIONS: MatTooltipDefaultOptions = {
     ReactiveFormsModule,
     PickerModule,
     EmojiModule,
+    BarVerticalComponent,
     BarVerticalNormalizedComponent,
     AreaChartStackedComponent,
     GaugeComponent,
