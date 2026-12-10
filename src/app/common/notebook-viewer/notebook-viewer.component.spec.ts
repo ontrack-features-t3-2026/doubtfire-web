@@ -1,4 +1,4 @@
-import {describe, expect, it, vi} from 'vitest';
+import {describe, expect, it, onTestFinished, vi} from 'vitest';
 import {NO_ERRORS_SCHEMA} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {FormsModule} from '@angular/forms';
@@ -111,6 +111,16 @@ describe('NotebookViewerComponent security', () => {
   });
 
   it('renders TeX in markdown cells and LaTeX outputs', async () => {
+    // KaTeX fetches its stylesheet from assets/katex/, which is not served in unit
+    // tests. Without this stub the request goes to jsdom's http://localhost:3000, so
+    // the result depended on the machine: refused at once on CI, but hanging past the
+    // 5 second timeout wherever something (such as Docker) holds port 3000. Failing the
+    // fetch takes KaTeX's MathML fallback, the same path CI always took.
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('No network in unit tests')));
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+
     const html = await renderNotebookPreview({
       nbformat: 4,
       cells: [
