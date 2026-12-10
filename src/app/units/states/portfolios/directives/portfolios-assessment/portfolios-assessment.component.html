@@ -1,6 +1,7 @@
 <div class="p-3">
   <h2>Grade for {{ project.student.name }}</h2>
   <p>Assign grade for this project.</p>
+  <f-marking-criteria-overview [project]="project"></f-marking-criteria-overview>
   <mat-form-field appearance="outline" class="w-full">
     <mat-label>Rationale</mat-label>
     <textarea matInput rows="5" [(ngModel)]="project.gradeRationale"></textarea>

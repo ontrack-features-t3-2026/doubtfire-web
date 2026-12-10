@@ -71,6 +71,8 @@ export class TaskDefinition extends Entity {
   hasJplagReport: boolean;
   assessInPortfolioOnly: boolean;
   requiresDiscussion: boolean;
+  /** Tutors must rate every marking criterion before marking the task complete. */
+  markingCriteriaEnabled: boolean;
   useResourcesForJplagBaseCode: boolean;
   lockAssessmentsToTutorialStream: boolean;
   discussionPromptsCount: number;

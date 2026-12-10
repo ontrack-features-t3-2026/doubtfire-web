@@ -100,6 +100,10 @@
           <f-task-status-card [task]="task"></f-task-status-card>
           <f-task-due-card [task]="task"></f-task-due-card>
           <f-task-assessment-card [task]="task"></f-task-assessment-card>
+          <f-marking-criteria-card
+            [canRate]="canManageStaffTask"
+            [task]="task"
+          ></f-marking-criteria-card>
           <f-task-submission-card
             [isTutor]="canManageStaffTask"
             [task]="task"

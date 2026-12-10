@@ -1,0 +1,115 @@
+<mat-card appearance="outlined" class="mb-6">
+  <mat-card-header>
+    <mat-card-title>Marking criteria overview</mat-card-title>
+    <mat-card-subtitle>
+      How {{ project.student.name }} was rated against marking criteria this trimester
+    </mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (loading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    } @else if (loadFailed) {
+      <div class="flex items-center gap-2 text-gray-600">
+        <span>The ratings could not be loaded.</span>
+        <button mat-button type="button" (click)="reload()">Try again</button>
+      </div>
+    } @else if (summary && !summary.total) {
+      <p class="text-gray-500">
+        No marking criteria ratings yet. Ratings appear here once tutors mark tasks that use marking
+        criteria.
+      </p>
+    } @else if (summary) {
+      <p aria-live="polite" class="mb-3">
+        Rated <strong>{{ summary.total }}</strong> time{{ summary.total === 1 ? '' : 's' }} across
+        <strong>{{ summary.taskCount }}</strong> task{{ summary.taskCount === 1 ? '' : 's' }}. Most
+        often:
+        <strong>{{ levelLabel(summary.mostCommon) }}</strong>
+        ({{ summary.counts[summary.mostCommon] }} of {{ summary.total }}).
+      </p>
+
+      <div class="flex flex-col gap-6 lg:flex-row">
+        <div class="min-w-0 flex-1">
+          <div class="mb-2 flex justify-end">
+            <mat-button-toggle-group
+              aria-label="Chart type"
+              hideSingleSelectionIndicator
+              [(ngModel)]="chartType"
+            >
+              <mat-button-toggle value="bar">Bar</mat-button-toggle>
+              <mat-button-toggle value="pie">Pie</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+
+          <div class="h-72" role="img" [attr.aria-label]="overallDescription">
+            @if (chartType === 'bar') {
+              <ng-charts-bar-vertical
+                [customColors]="customColors"
+                [results]="chartData"
+                [roundDomains]="true"
+                [showDataLabel]="true"
+                [showYAxisLabel]="true"
+                [xAxis]="true"
+                [yAxis]="true"
+                [yAxisLabel]="'Ratings'"
+              ></ng-charts-bar-vertical>
+            } @else {
+              <ng-charts-pie-chart
+                [customColors]="customColors"
+                [labels]="true"
+                [legend]="true"
+                [legendPosition]="legendPosition"
+                [legendTitle]="''"
+                [results]="chartData"
+              ></ng-charts-pie-chart>
+            }
+          </div>
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <h3 class="mt-0 mb-2 text-base font-semibold">By criterion, weakest first</h3>
+          <ul class="m-0 flex list-none flex-col gap-3 p-0">
+            @for (criterion of summary.criteria; track criterion.title) {
+              <li>
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="font-medium">{{ criterion.title }}</span>
+                  <span class="shrink-0 text-sm text-gray-500">
+                    {{ criterion.taskAbbreviations.join(', ') }}
+                  </span>
+                </div>
+                <div
+                  class="mt-1 flex h-3 w-full overflow-hidden rounded-full bg-gray-100"
+                  role="img"
+                  [attr.aria-label]="criterion.title + ': ' + describe(criterion)"
+                >
+                  @for (level of levels; track level.value) {
+                    @if (criterion.counts[level.value]) {
+                      <div
+                        class="h-full"
+                        [matTooltip]="criterion.counts[level.value] + ' ' + level.label"
+                        [style.background-color]="levelColours[level.value]"
+                        [style.width.%]="share(criterion, level.value)"
+                      ></div>
+                    }
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+
+          <div aria-hidden="true" class="mt-3 flex flex-wrap gap-3 text-sm text-gray-600">
+            @for (level of levels; track level.value) {
+              <span class="flex items-center gap-1">
+                <span
+                  class="inline-block size-3 rounded-sm"
+                  [style.background-color]="levelColours[level.value]"
+                ></span>
+                {{ level.label }}
+              </span>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

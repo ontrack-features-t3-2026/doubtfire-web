@@ -31,6 +31,7 @@ type TaskDefinitionSectionId =
   | 'task-resources'
   | 'prerequisite-tasks'
   | 'discussion-prompts'
+  | 'marking-criteria'
   | 'task-assessment-automation'
   | 'scorm-test'
   | 'optional-settings';
@@ -67,6 +68,7 @@ export class TaskDefinitionEditorComponent implements OnInit, AfterViewInit, OnC
     {id: 'task-resources', label: 'Task Resources'},
     {id: 'prerequisite-tasks', label: 'Prerequisite Tasks'},
     {id: 'discussion-prompts', label: 'Discussion Prompts'},
+    {id: 'marking-criteria', label: 'Marking Criteria'},
     {id: 'task-assessment-automation', label: 'Overseer'},
     {id: 'scorm-test', label: 'SCORM Test'},
     {id: 'optional-settings', label: 'Optional Settings'},
