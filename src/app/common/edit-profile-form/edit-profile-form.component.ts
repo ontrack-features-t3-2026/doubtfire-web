@@ -65,6 +65,11 @@ export class EditProfileFormComponent implements OnInit {
       this.modal = this.data.modal;
     }
 
+    // Default to enabled when an older API response has no preference.
+    if (this.user.displayPeerProgress === undefined || this.user.displayPeerProgress === null) {
+      this.user.displayPeerProgress = true;
+    }
+
     // Only a new account starts opted out, so editing keeps the user's choice.
     if (this.mode !== 'edit') {
       this.user.optInToResearch = false;

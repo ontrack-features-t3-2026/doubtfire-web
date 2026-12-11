@@ -204,6 +204,22 @@
         </mat-checkbox>
       </section>
 
+      @if (isCurrentUser) {
+        <section fxFlexFill>
+          <mat-checkbox
+            color="primary"
+            name="displayPeerProgress"
+            [(ngModel)]="user.displayPeerProgress"
+          >
+            Display anonymous peer progress statistics
+          </mat-checkbox>
+          <p class="text-sm">
+            This controls whether you see the privacy-protected peer progress widget.
+            It does not opt your anonymous task status out of authorised cohort aggregation.
+          </p>
+        </section>
+      }
+
       @if (tiiEnabled) {
         <section fxFlexFill fxLayout="row" fxLayoutAlign="start center">
           <mat-checkbox
