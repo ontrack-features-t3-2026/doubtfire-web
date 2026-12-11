@@ -104,6 +104,12 @@
             [isTutor]="canManageStaffTask"
             [task]="task"
           ></f-task-submission-card>
+          @if (canViewPeerProgress) {
+            <f-ppi-widget
+              [task]="task"
+              [taskDef]="task.definition"
+            ></f-ppi-widget>
+          }
         </div>
       }
       <!-- <ng-template [ngSwitchCase]="DashboardViews.task">

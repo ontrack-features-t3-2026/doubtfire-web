@@ -216,6 +216,25 @@ export class TaskStatus {
     ['attention_required', ['ready_for_feedback', 'not_started', 'working_on_it', 'need_help']],
   ]);
 
+  // Student-facing lifecycle order for anonymous peer progress.
+  public static readonly PEER_PROGRESS_DISPLAY_ORDER: TaskStatusEnum[] = [
+    'not_started',
+    'working_on_it',
+    'need_help',
+    'ready_for_feedback',
+    'fix_and_resubmit',
+    'redo',
+    'attention_required',
+    'discuss',
+    'rediscuss',
+    'demonstrate',
+    'assess_in_portfolio',
+    'complete',
+    'feedback_exceeded',
+    'time_exceeded',
+    'fail',
+  ];
+
   public static readonly STATUS_LABELS: Map<TaskStatusEnum, string> = new Map([
     ['ready_for_feedback', 'Ready for Feedback'],
     ['not_started', 'Not Started'],
