@@ -67,6 +67,7 @@
     "ng-flex-layout": "^17.3.7-beta.1",
     "ng2-pdf-viewer": "10.2.2",
     "ngx-entity-service": "^0.0.44",
+    "ngx-extended-pdf-viewer": "32.1.4",
     "ngx-monaco-editor-v2-alternative": "^22.1.0",
     "ngx-skeleton-loader": "^14.0.0",
     "postcss": "^8.5.31",

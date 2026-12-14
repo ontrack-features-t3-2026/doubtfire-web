@@ -1,0 +1,84 @@
+:host {
+  display: block;
+  height: 100%;
+  container-type: inline-size;
+}
+
+// Narrow task panel: list goes under the PDF. Wide: list sits to the right.
+.annotations-layout {
+  display: flex;
+  flex-direction: column;
+}
+
+.annotations-side {
+  max-height: 40%;
+  border-top: 1px solid rgb(0 0 0 / 12%);
+}
+
+@container (min-width: 900px) {
+  .annotations-layout {
+    flex-direction: row;
+  }
+
+  .annotations-side {
+    width: 20rem;
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid rgb(0 0 0 / 12%);
+  }
+}
+
+.annotations-side {
+  background: #fff;
+}
+
+.annotation-item {
+  border-color: rgb(0 0 0 / 12%);
+
+  &.selected {
+    border-color: #3f51b5;
+    box-shadow: 0 0 0 1px #3f51b5;
+  }
+
+  .jump {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .unsaved {
+    color: #b45309;
+  }
+}
+
+.pin-on {
+  background: #e8eaf6;
+}
+
+.pin-mode ::ng-deep .page {
+  cursor: crosshair;
+}
+
+// Pins are added to pdf.js page elements, outside this component's view.
+::ng-deep .annotation-pin {
+  position: absolute;
+  z-index: 30;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px; // centred on the clicked point
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #d32f2f;
+  color: #fff;
+  font: 600 11px/20px sans-serif;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+
+  &.selected {
+    background: #3f51b5;
+    outline: 2px solid #ffeb3b;
+  }
+}

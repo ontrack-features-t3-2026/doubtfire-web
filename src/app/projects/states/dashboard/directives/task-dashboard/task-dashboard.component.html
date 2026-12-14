@@ -21,6 +21,7 @@
           </span>
         </ng-template>
       </mat-tab>
+      <mat-tab label="Annotations" [disabled]="!task.hasPdf"></mat-tab>
       @if (canAccessStaffViews) {
         <mat-tab label="History"></mat-tab>
         <mat-tab>
@@ -178,6 +179,19 @@
             <f-task-file-viewer [task]="task"></f-task-file-viewer>
           }
         </div>
+      }
+      @case (DashboardViews.annotations) {
+        @if (task.hasPdf) {
+          <f-task-annotations-view
+            class="block h-full"
+            [canAnnotate]="canManageStaffTask"
+            [task]="task"
+          ></f-task-annotations-view>
+        } @else {
+          <div class="flex size-full flex-col items-center justify-center">
+            <mat-icon class="empty-state-icon">subtitles_off</mat-icon>
+          </div>
+        }
       }
       @case (DashboardViews.similarity) {
         @if (canAccessStaffViews) {

@@ -25,6 +25,7 @@ import {SubmissionComment} from 'src/app/api/models/task-comment/submission-comm
 import {FeedbackTemplateService} from 'src/app/api/services/feedback-template.service';
 import {CommentsModalService} from 'src/app/common/modals/comments-modal/comments-modal.service';
 import {AlertService} from 'src/app/common/services/alert.service';
+import {SelectedTaskService} from 'src/app/projects/states/dashboard/selected-task.service';
 import {DoubtfireConstants} from 'src/app/config/constants/doubtfire-constants';
 import {TaskCommentComposerData} from '../task-comment-composer/task-comment-composer.component';
 import {TaskAssessmentComment} from './task-assessment-comment/task-assessment-comment.component';
@@ -65,6 +66,7 @@ export class TaskCommentsViewerComponent implements OnChanges, OnDestroy {
     private constants: DoubtfireConstants,
     private commentsModalRef: CommentsModalService,
     private alerts: AlertService,
+    private selectedTaskService: SelectedTaskService,
   ) {
     this.commentAddedSub = this.taskCommentService.commentAdded$.subscribe((_tc: TaskComment) => {
       this.scrollDown();
@@ -298,6 +300,10 @@ export class TaskCommentsViewerComponent implements OnChanges, OnDestroy {
         this.alerts.error(error || error?.message, 2000);
       },
     });
+  }
+
+  showAnnotations(): void {
+    this.selectedTaskService.showAnnotations();
   }
 
   scrollToComment(commentID) {

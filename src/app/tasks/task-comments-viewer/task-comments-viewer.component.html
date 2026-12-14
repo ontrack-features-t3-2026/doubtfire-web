@@ -248,6 +248,23 @@
                         </div>
                       }
 
+                      @case ('annotation') {
+                        <div
+                          class="comment-text"
+                          matTooltipPosition="above"
+                          matTooltipShowDelay="1000"
+                          [matTooltip]="comment.createdAt | localizedDateTime"
+                        >
+                          <p class="m-0">
+                            <mat-icon inline>draw</mat-icon>
+                            {{ comment.text }}
+                          </p>
+                          <button mat-button type="button" (click)="showAnnotations()">
+                            View annotations
+                          </button>
+                        </div>
+                      }
+
                       @case ('text') {
                         <div
                           class="comment-text"

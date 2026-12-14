@@ -54,6 +54,7 @@ export class TaskDashboardComponent implements OnInit, OnChanges {
     DashboardViews.details,
     DashboardViews.task,
     DashboardViews.submission,
+    DashboardViews.annotations,
     DashboardViews.submission_history,
     DashboardViews.similarity,
     DashboardViews.staff_notes,

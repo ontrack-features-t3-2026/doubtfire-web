@@ -1,0 +1,134 @@
+<div class="annotations-layout size-full min-h-0">
+  <div class="annotations-viewer relative min-h-0 min-w-0 flex-1" [class.pin-mode]="pinMode()">
+    @if (pdfSrc(); as src) {
+      <ngx-extended-pdf-viewer
+        height="100%"
+        zoom="page-width"
+        [showCommentEditor]="false"
+        [showDownloadButton]="false"
+        [showDrawEditor]="canAnnotate"
+        [showEraserEditor]="false"
+        [showHighlightEditor]="canAnnotate"
+        [showOpenFileButton]="false"
+        [showPrintButton]="false"
+        [showSignatureEditor]="false"
+        [showStampEditor]="false"
+        [showTextEditor]="false"
+        [sidebarVisible]="false"
+        [src]="src"
+        [textLayer]="true"
+        (annotationEditorEvent)="onEditorEvent($event)"
+        (annotationEditorLayerRendered)="onEditorLayerRendered($event)"
+        (pageRendered)="onPageRendered($event)"
+      ></ngx-extended-pdf-viewer>
+    } @else {
+      <div class="flex size-full items-center justify-center">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    }
+  </div>
+
+  <aside aria-label="Annotations" class="annotations-side flex shrink-0 flex-col">
+    <div class="flex items-center gap-2 border-b p-2">
+      <h3 class="m-0 flex-1 text-base font-medium">Annotations ({{ annotations().length }})</h3>
+      @if (loading()) {
+        <mat-spinner diameter="16"></mat-spinner>
+      }
+    </div>
+
+    @if (canAnnotate) {
+      <div class="flex flex-col gap-2 border-b p-2">
+        <button
+          mat-stroked-button
+          type="button"
+          [attr.aria-pressed]="pinMode()"
+          [class.pin-on]="pinMode()"
+          (click)="togglePinMode()"
+        >
+          <mat-icon>push_pin</mat-icon>
+          {{ pinMode() ? 'Click the page to drop a pin' : 'Add a pin' }}
+        </button>
+        <p class="m-0 text-xs text-gray-600">
+          Use the highlight and draw tools in the viewer's toolbar to mark text. Add a comment to
+          each annotation, then save. The student is told when you save.
+        </p>
+        <div class="flex gap-2">
+          <button
+            class="flex-1"
+            color="primary"
+            mat-flat-button
+            type="button"
+            [disabled]="unsavedCount() === 0 || saving()"
+            (click)="save()"
+          >
+            {{
+              saving() ? 'Saving…' : 'Save' + (unsavedCount() ? ' (' + unsavedCount() + ')' : '')
+            }}
+          </button>
+          <button
+            mat-button
+            type="button"
+            [disabled]="unsavedCount() === 0 || saving()"
+            (click)="discardUnsaved()"
+          >
+            Discard
+          </button>
+        </div>
+      </div>
+    }
+
+    <ol class="m-0 flex-1 list-none overflow-auto p-2">
+      @for (a of annotations(); track a.key) {
+        <li
+          class="annotation-item mb-2 rounded border p-2"
+          [class.selected]="a.key === selectedKey()"
+          [id]="'annotation-' + a.key"
+        >
+          <div class="flex items-center gap-1">
+            <button class="jump flex-1 text-left" type="button" (click)="select(a.key)">
+              <strong>{{ label(a) }}</strong>
+              <span class="text-gray-600"> · page {{ a.page }}</span>
+              @if (a.id === undefined || a.changed) {
+                <span class="unsaved"> · unsaved</span>
+              }
+            </button>
+            @if (a.canEdit) {
+              <button
+                aria-label="Delete annotation"
+                mat-icon-button
+                matTooltip="Delete"
+                type="button"
+                (click)="remove(a)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </div>
+          @if (a.canEdit) {
+            <textarea
+              class="w-full rounded border p-1 text-sm"
+              placeholder="What should the student look at here?"
+              rows="3"
+              [attr.aria-label]="'Comment for ' + label(a) + ' on page ' + a.page"
+              [ngModel]="a.comment"
+              (ngModelChange)="updateComment(a, $event)"
+            ></textarea>
+          } @else if (a.comment) {
+            <p class="m-0 text-sm whitespace-pre-wrap">{{ a.comment }}</p>
+          }
+          <small class="text-gray-600">{{ a.authorName }}</small>
+        </li>
+      } @empty {
+        @if (!loading()) {
+          <li class="p-2 text-sm text-gray-600">
+            @if (canAnnotate) {
+              No annotations yet. Add a pin, or highlight text with the viewer's tools.
+            } @else {
+              Your tutor hasn't annotated this submission.
+            }
+          </li>
+        }
+      }
+    </ol>
+  </aside>
+</div>

@@ -13,6 +13,7 @@ export enum DashboardViews {
   tutor_notes,
   discussion_prompts,
   submission_history,
+  annotations,
 }
 
 @Injectable({
@@ -89,6 +90,10 @@ export class SelectedTaskService {
 
   public showSubmissionHistory() {
     this.currentView$.next(DashboardViews.submission_history);
+  }
+
+  public showAnnotations() {
+    this.currentView$.next(DashboardViews.annotations);
   }
 
   public showDiscussionPrompts() {
