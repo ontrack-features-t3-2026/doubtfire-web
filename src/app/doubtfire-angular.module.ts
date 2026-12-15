@@ -293,6 +293,9 @@ import {TaskSimilarityViewComponent} from './projects/states/dashboard/directive
 import {TaskStatusCardComponent} from './projects/states/dashboard/directives/task-dashboard/directives/task-status-card/task-status-card.component';
 import {TaskSubmissionCardComponent} from './projects/states/dashboard/directives/task-dashboard/directives/task-submission-card/task-submission-card.component';
 import {TutorNotesViewComponent} from './projects/states/dashboard/directives/task-dashboard/directives/tutor-notes-view/tutor-notes-view.component';
+import {CrossDashboardComponent} from './dashboard/f-cross-dashboard.component';
+import {DashboardListItemComponent} from './dashboard/list-item/dashboard-list-item.component';
+import {DashboardExpandedListItemComponent} from './dashboard/list-item/expanded-list-item/expanded-list-item.component';
 import {TaskDashboardComponent} from './projects/states/dashboard/directives/task-dashboard/task-dashboard.component';
 import {ProjectDashboardComponent} from './projects/states/dashboard/project-dashboard/project-dashboard.component';
 import {DiscussionPromptsComponent} from './projects/states/discussion-prompts/discussion-prompts.component';
@@ -607,6 +610,9 @@ const DEFAULT_TOOLTIP_OPTIONS: MatTooltipDefaultOptions = {
     TaskAssessmentCardComponent,
     TaskSubmissionCardComponent,
     TaskDashboardComponent,
+    CrossDashboardComponent,
+    DashboardListItemComponent,
+    DashboardExpandedListItemComponent,
     InboxComponent,
     InboxDashboardComponent,
     ProjectProgressBarComponent,

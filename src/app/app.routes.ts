@@ -1,3 +1,4 @@
+import {CrossDashboardComponent} from './dashboard/f-cross-dashboard.component';
 import {Routes, UrlMatchResult, UrlSegment} from '@angular/router';
 import {EditProfileComponent} from './account/edit-profile/edit-profile.component';
 import {InstitutionSettingsComponent} from './admin/institution-settings/institution-settings.component';
@@ -120,6 +121,14 @@ export const routes: Routes = [
     data: {mode: 'observer', requiredCapability: 'observeAllUnits'},
   },
   {path: 'view-all-projects', component: FUnitsComponent, data: {mode: 'student'}},
+
+  {
+    path: 'dashboard',
+    component: CrossDashboardComponent,
+    canActivate: [roleWhitelistGuard],
+    data: {roleWhitelist: ['Student'], pageTitle: 'Dashboard'},
+  },
+
   {
     path: 'admin/units',
     component: FUnitsComponent,
