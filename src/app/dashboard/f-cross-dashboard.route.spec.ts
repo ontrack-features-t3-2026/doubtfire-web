@@ -31,14 +31,14 @@ describe('Cross-Project Dashboard route (/dashboard)', () => {
 
   const projectServiceMock = {
     query: vi.fn().mockReturnValue(of([])),
-    fetchAll: vi.fn().mockReturnValue(of([])),
+    fetchDashboardProjects: vi.fn().mockReturnValue(of([])),
   };
 
   beforeEach(() => {
     userServiceMock.currentUser.role = 'Student';
     isAuthorisedMock.mockClear();
     projectServiceMock.query.mockClear();
-    projectServiceMock.fetchAll.mockClear();
+    projectServiceMock.fetchDashboardProjects.mockClear();
 
     TestBed.configureTestingModule({
       providers: [
@@ -110,7 +110,13 @@ describe('Cross-Project Dashboard route (/dashboard)', () => {
         CrossDashboardComponent,
       );
       expect(component.unitScope).toBe(scope);
-      expect(projectServiceMock.fetchAll).toHaveBeenCalledTimes(1);
+      expect(projectServiceMock.fetchDashboardProjects).toHaveBeenCalledTimes(2);
+    expect(projectServiceMock.fetchDashboardProjects).toHaveBeenNthCalledWith(
+      1, false, expect.any(Object),
+    );
+    expect(projectServiceMock.fetchDashboardProjects).toHaveBeenNthCalledWith(
+      2, true, expect.any(Object),
+    );
     },
   );
 
@@ -120,7 +126,10 @@ describe('Cross-Project Dashboard route (/dashboard)', () => {
       const harness = await RouterTestingHarness.create();
       const component = await harness.navigateByUrl(url, CrossDashboardComponent);
       expect(component.unitScope).toBe('active');
-      expect(projectServiceMock.fetchAll).not.toHaveBeenCalled();
+      expect(projectServiceMock.fetchDashboardProjects).toHaveBeenCalledTimes(1);
+      expect(projectServiceMock.fetchDashboardProjects).toHaveBeenCalledWith(
+        false, expect.any(Object),
+      );
     },
   );
 
@@ -135,7 +144,13 @@ describe('Cross-Project Dashboard route (/dashboard)', () => {
     expect(component.unitScope).toBe('all');
     await harness.navigateByUrl('/dashboard', CrossDashboardComponent);
     expect(component.unitScope).toBe('active');
-    expect(projectServiceMock.fetchAll).toHaveBeenCalledTimes(1);
+    expect(projectServiceMock.fetchDashboardProjects).toHaveBeenCalledTimes(2);
+    expect(projectServiceMock.fetchDashboardProjects).toHaveBeenNthCalledWith(
+      1, false, expect.any(Object),
+    );
+    expect(projectServiceMock.fetchDashboardProjects).toHaveBeenNthCalledWith(
+      2, true, expect.any(Object),
+    );
   });
 
   it('keeps the open phone card when unrelated query parameters change', async () => {
@@ -144,7 +159,13 @@ describe('Cross-Project Dashboard route (/dashboard)', () => {
     component.expandedMobileProjectId = 42;
     await harness.navigateByUrl('/dashboard?scope=all&tab=tasks', CrossDashboardComponent);
     expect(component.expandedMobileProjectId).toBe(42);
-    expect(projectServiceMock.fetchAll).toHaveBeenCalledTimes(1);
+    expect(projectServiceMock.fetchDashboardProjects).toHaveBeenCalledTimes(2);
+    expect(projectServiceMock.fetchDashboardProjects).toHaveBeenNthCalledWith(
+      1, false, expect.any(Object),
+    );
+    expect(projectServiceMock.fetchDashboardProjects).toHaveBeenNthCalledWith(
+      2, true, expect.any(Object),
+    );
   });
 
   it('writes scope changes while preserving unrelated query parameters and the fragment', async () => {

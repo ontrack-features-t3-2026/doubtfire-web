@@ -21,6 +21,17 @@ export class ProjectService extends CachedEntityService<Project> {
 
   public readonly studentEndpointFormat = 'students';
 
+  public fetchDashboardProjects(
+    includeInactive: boolean,
+    options?: RequestOptions<Project>,
+  ): Observable<Project[]> {
+    return this.fetchAll(undefined, {
+      ...options,
+      endpointFormat: 'dashboard/projects',
+      params: {include_inactive: includeInactive},
+    });
+  }
+
   constructor(
     httpClient: HttpClient,
     private campusService: CampusService,

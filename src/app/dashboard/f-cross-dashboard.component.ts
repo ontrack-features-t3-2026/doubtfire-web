@@ -11,7 +11,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup} from '@angular/forms';
 import {MatEndDate, MatStartDate} from '@angular/material/datepicker';
 import {ActivatedRoute, Router} from '@angular/router';
-import {Subject, catchError, debounceTime, filter, map, merge, of, switchMap, tap} from 'rxjs';
+import {Subject, catchError, debounceTime, filter, map, merge, of, switchMap, take, tap} from 'rxjs';
 import {GlobalStateService} from 'src/app/projects/states/index/global-state.service';
 import {Grade} from '../api/models/grade';
 import {Project} from '../api/models/project';
@@ -191,7 +191,7 @@ export class CrossDashboardComponent implements OnInit {
 
     this.globalStateService.onLoad(() => {
       this.loadingActiveUnits = false;
-      this.activeUnitsLoadError = this.globalStateService.projectLoadErrorSubject.value;
+      this.retryActiveUnits();
       this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
         const requested = params.get('scope');
         const scope: UnitScope =
@@ -287,11 +287,10 @@ export class CrossDashboardComponent implements OnInit {
     this.loadingActiveUnits = true;
     this.activeUnitsLoadError = false;
     this.projectService
-      .fetchAll(undefined, {
+      .fetchDashboardProjects(false, {
         cache: this.globalStateService.currentUserProjects,
-        params: {include_inactive: false, include_task_definitions: true},
       })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (projects: Project[]) => {
           this.loadingActiveUnits = false;
@@ -511,12 +510,8 @@ export class CrossDashboardComponent implements OnInit {
     this.previousUnitsLoadError = false;
 
     this.projectService
-      .fetchAll(undefined, {
+      .fetchDashboardProjects(true, {
         cache: this.previousProjectsCache,
-        params: {
-          include_inactive: true,
-          include_task_definitions: true,
-        },
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

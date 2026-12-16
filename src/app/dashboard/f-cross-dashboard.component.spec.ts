@@ -20,7 +20,7 @@ import {MatSelectModule} from '@angular/material/select';
 import {MatSelectHarness} from '@angular/material/select/testing';
 import {NoopAnimationsModule} from '@angular/platform-browser/animations';
 import {ActivatedRoute, Router, convertToParamMap} from '@angular/router';
-import {BehaviorSubject, Observable, ReplaySubject, Subject, of, throwError} from 'rxjs';
+import {BehaviorSubject, Observable, ReplaySubject, Subject, of, skip, throwError} from 'rxjs';
 import {Grade} from '../api/models/grade';
 import {Project} from '../api/models/project';
 import {Task} from '../api/models/task';
@@ -105,6 +105,7 @@ describe('CrossDashboardComponent', () => {
   beforeEach(async () => {
     projectsSubject = new BehaviorSubject<Project[]>([]);
     projectServiceQuery = vi.fn().mockReturnValue(of([]));
+    projectServiceQuery.mockReturnValueOnce(projectsSubject.asObservable().pipe(skip(1)));
     recommendationsSubject = new ReplaySubject<TaskRecommendation[]>(1);
     recommendationsSubject.next([]);
     recommendationServiceGetAll = vi.fn().mockReturnValue(recommendationsSubject.asObservable());
@@ -126,7 +127,7 @@ describe('CrossDashboardComponent', () => {
       query: vi.fn(() => {
         throw new Error('Explicit refresh must bypass the query cache');
       }),
-      fetchAll: projectServiceQuery,
+      fetchDashboardProjects: projectServiceQuery,
     };
 
     await TestBed.configureTestingModule({
@@ -182,6 +183,7 @@ describe('CrossDashboardComponent', () => {
     fixture = TestBed.createComponent(CrossDashboardComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    projectServiceQuery.mockClear();
   });
 
   afterEach(() => {
@@ -1630,6 +1632,7 @@ describe('CrossDashboardComponent', () => {
 
   it('preserves the active refresh button and stale tasks across failure and recovery', async () => {
     projectsSubject.next([makeProject(1, 'SIT764', true)]);
+    await syncView();
     const refresh: Subject<Project[]> = new Subject();
     projectServiceQuery.mockReturnValue(refresh);
     const button = Array.from(
@@ -1711,6 +1714,9 @@ describe('CrossDashboardComponent', () => {
   it('allows recovery when global project loading failed before the dashboard opened', async () => {
     const global = TestBed.inject(GlobalStateService);
     global.projectLoadErrorSubject.next(true);
+    projectServiceQuery.mockReturnValueOnce(
+      throwError(() => new Error('Unable to load dashboard projects')),
+    );
     fixture.destroy();
     fixture = TestBed.createComponent(CrossDashboardComponent);
     component = fixture.componentInstance;
