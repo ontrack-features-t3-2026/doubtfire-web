@@ -259,7 +259,10 @@
                           matTooltipShowDelay="1000"
                           [matTooltip]="comment.createdAt | localizedDateTime"
                         >
-                          <div class="markdown-to-html" [innerHTML]="comment.text | marked"></div>
+                          <div
+                            class="markdown-to-html"
+                            [innerHTML]="comment.text | markdownMath | async"
+                          ></div>
                         </div>
                       }
 
