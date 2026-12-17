@@ -118,6 +118,7 @@ export class TaskCommentsViewerComponent implements OnChanges, OnDestroy {
     if (changes.task) {
       // Must have project for task to be mapped
       if (changes.task.currentValue?.project != null) {
+        this.loading = true;
         this.project = changes.task.currentValue.project;
         this.fetchComments(this.task, true, true);
       } else {
@@ -154,77 +155,91 @@ export class TaskCommentsViewerComponent implements OnChanges, OnDestroy {
           },
         );
 
-    request$.subscribe((comments) => {
-      // Remove task notification
-      task.numNewComments = 0;
+    request$.subscribe({
+      next: (comments) => {
+        // Remove task notification
+        task.numNewComments = 0;
 
-      for (const comment of comments) {
-        const existingComment = task.commentCache.get(comment.id);
-        comment.task = task;
-        if (!existingComment) {
-          // Update the cache with any new comments
-          task.commentCache.add(comment);
-        } else if (
-          existingComment.recipientReadTime !== comment.recipientReadTime ||
-          existingComment.text !== comment.text ||
-          (comment.commentType === 'submission' &&
-            ((existingComment as SubmissionComment).submissionAssessedAt !==
-              (comment as SubmissionComment).submissionAssessedAt ||
-              (existingComment as SubmissionComment).submissionGranted !==
-                (comment as SubmissionComment).submissionGranted))
-        ) {
-          // Update cached read receipts or edited messages
-          task.commentCache.set(comment.id, comment);
+        for (const comment of comments) {
+          const existingComment = task.commentCache.get(comment.id);
+          comment.task = task;
+          if (!existingComment) {
+            // Update the cache with any new comments
+            task.commentCache.add(comment);
+          } else if (
+            existingComment.recipientReadTime !== comment.recipientReadTime ||
+            existingComment.text !== comment.text ||
+            (comment.commentType === 'submission' &&
+              ((existingComment as SubmissionComment).submissionAssessedAt !==
+                (comment as SubmissionComment).submissionAssessedAt ||
+                (existingComment as SubmissionComment).submissionGranted !==
+                  (comment as SubmissionComment).submissionGranted))
+          ) {
+            // Update cached read receipts or edited messages
+            task.commentCache.set(comment.id, comment);
+          }
         }
-      }
 
-      for (const cachedComment of task.comments) {
-        if (!comments.find((c) => c.id === cachedComment.id)) {
-          // This comment is in cache but not in the latest comments list
-          task.commentCache.delete(cachedComment.id);
+        for (const cachedComment of task.comments) {
+          if (!comments.find((c) => c.id === cachedComment.id)) {
+            // This comment is in cache but not in the latest comments list
+            task.commentCache.delete(cachedComment.id);
+          }
         }
-      }
 
-      const submissionRequests = comments.filter(
-        (comment) =>
-          comment.commentType === 'submission' && comment.author.id === task.project.student.id,
-      ) as SubmissionComment[];
+        const submissionRequests = comments.filter(
+          (comment) =>
+            comment.commentType === 'submission' && comment.author.id === task.project.student.id,
+        ) as SubmissionComment[];
 
-      if (submissionRequests.some((request) => request.assessed && request.submissionGranted)) {
-        task.submissionAccessGranted = true;
-      }
+        if (submissionRequests.some((request) => request.assessed && request.submissionGranted)) {
+          task.submissionAccessGranted = true;
+        }
 
-      if (submissionRequests.length > 0) {
-        task.submissionAccessRequestError = !task.submissionsNotOpen
-          ? 'Submissions are already open for this task.'
-          : submissionRequests.some((request) => !request.assessed)
-            ? 'A submission access request is already awaiting assessment.'
-            : null;
-      }
+        if (submissionRequests.length > 0) {
+          task.submissionAccessRequestError = !task.submissionsNotOpen
+            ? 'Submissions are already open for this task.'
+            : submissionRequests.some((request) => !request.assessed)
+              ? 'A submission access request is already awaiting assessment.'
+              : null;
+        }
 
-      task.refreshCommentData();
+        task.refreshCommentData();
 
-      const lastReadComment: TaskComment = task.comments
-        .slice()
-        .reverse()
-        .find(
-          (comment: TaskComment) => comment.recipientReadTime != null && !comment.recipientIsMe,
-        );
+        const lastReadComment: TaskComment = task.comments
+          .slice()
+          .reverse()
+          .find(
+            (comment: TaskComment) => comment.recipientReadTime != null && !comment.recipientIsMe,
+          );
 
-      setTimeout(() => {
+        setTimeout(() => {
+          if (this.task !== task) {
+            return;
+          }
+
+          this.loading = false;
+          this.scrollDown();
+          if (useCache && fetchAfterCache) {
+            this.fetchComments(task, false, false);
+          }
+        }, 100);
+
+        if (lastReadComment) {
+          for (const comment of task.comments) {
+            comment.lastRead = false;
+          }
+          lastReadComment.lastRead = true;
+        }
+      },
+      error: () => {
+        if (this.task !== task) {
+          return;
+        }
+
         this.loading = false;
-        this.scrollDown();
-        if (useCache && fetchAfterCache) {
-          this.fetchComments(task, false, false);
-        }
-      }, 100);
-
-      if (lastReadComment) {
-        for (const comment of task.comments) {
-          comment.lastRead = false;
-        }
-        lastReadComment.lastRead = true;
-      }
+        this.alerts.error('Error loading feedback comments.');
+      },
     });
 
     if (this.project.unit.currentUserIsStaff) {
