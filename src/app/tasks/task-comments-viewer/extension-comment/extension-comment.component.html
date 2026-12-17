@@ -30,3 +30,7 @@
     </div>
   }
 </div>
+
+@if (isNotStudent && comment.previousRequestCount !== undefined) {
+  <p class="text-sm">Previous requests in this unit: {{ comment.previousRequestCount }}</p>
+}

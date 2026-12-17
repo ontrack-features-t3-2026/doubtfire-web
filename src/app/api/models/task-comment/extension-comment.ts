@@ -13,6 +13,7 @@ export class ExtensionComment extends TaskComment {
   extensionResponse: string;
   dateAssessed: Date;
   weeksRequested: number;
+  previousRequestCount?: number;
 
   taskStatus: string;
   taskDueDate: Date;
