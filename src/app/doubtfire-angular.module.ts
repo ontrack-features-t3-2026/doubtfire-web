@@ -208,6 +208,7 @@ import {HeroSidebarComponent} from './common/hero-sidebar/hero-sidebar.component
 import {LearningOutcomeEditorComponent} from './common/learning-outcome-editor/learning-outcome-editor.component';
 import {NestedCsvDownloadModalComponent} from './common/learning-outcome-editor/nested-csv-download-modal/nested-csv-download-modal.component';
 import {NestedCsvDownloadModalService} from './common/learning-outcome-editor/nested-csv-download-modal/nested-csv-download-modal.service';
+import {MarkdownMathPipe} from './common/markdown-math/markdown-math.pipe';
 import {CalendarModalComponent} from './common/modals/calendar-modal/calendar-modal.component';
 import {CommentsModalComponent} from './common/modals/comments-modal/comments-modal.component';
 import {ConfirmationModalComponent} from './common/modals/confirmation-modal/confirmation-modal.component';
@@ -567,6 +568,7 @@ const DEFAULT_TOOLTIP_OPTIONS: MatTooltipDefaultOptions = {
     AudioPlayerComponent,
     ProjectProgressDashboardComponent,
     MarkedPipe,
+    MarkdownMathPipe,
     HumanizedDatePipe,
     IsActiveUnitRole,
     DragDropDirective,

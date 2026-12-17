@@ -344,6 +344,8 @@ $comment-inner-border-radius: 4px;
       word-break: break-word;
       -webkit-font-smoothing: antialiased;
       margin-bottom: 0 !important;
+      // Let wide content (display maths, code) scroll inside the bubble.
+      min-width: 0;
     }
 
     .comment-audio {
