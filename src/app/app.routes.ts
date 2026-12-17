@@ -75,6 +75,14 @@ export const routes: Routes = [
   {path: 'welcome', component: WelcomeComponent},
   {path: 'unauthorised', component: UnauthorisedComponent},
   {path: 'timeout', component: TimeoutComponent},
+  // SPIKE ONLY (experiment/pdf-annotation-spike): PDF annotation test page, lazy-loaded.
+  {
+    path: 'spike/pdf-annotations',
+    loadComponent: () =>
+      import('./spikes/pdf-annotation/pdf-annotation-spike.component').then(
+        (m) => m.PdfAnnotationSpikeComponent,
+      ),
+  },
   {path: 'success-close', component: SuccessCloseComponent},
   {path: 'edit_profile', component: EditProfileComponent},
   {path: 'notifications', component: NotificationsComponent},

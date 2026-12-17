@@ -1,0 +1,75 @@
+<!-- SPIKE ONLY: see docs/spikes/pdf-annotation-spike.md -->
+<div class="spike">
+  <header class="spike-bar">
+    <strong>PDF annotation spike</strong>
+    <label class="file">
+      Open a PDF
+      <input accept="application/pdf" type="file" (change)="onFileChosen($event)" />
+    </label>
+    <button type="button" [class.active]="pinMode()" [attr.aria-pressed]="pinMode()" (click)="pinMode.set(!pinMode())">
+      {{ pinMode() ? 'Pin tool: ON (click the page)' : 'Pin tool: off' }}
+    </button>
+    <button type="button" (click)="save()">Save (simulate API)</button>
+    <button type="button" (click)="clearAll()">Clear screen</button>
+    <button type="button" (click)="restore()">Restore from saved</button>
+    <span class="stats">
+      @if (pageCount() !== null) {
+        {{ pageCount() }} pages, loaded in {{ loadMs() }} ms
+      }
+    </span>
+  </header>
+
+  <div class="spike-body">
+    <div class="viewer" [class.pin-mode]="pinMode()">
+      <ngx-extended-pdf-viewer
+        height="100%"
+        [showCommentEditor]="true"
+        [showDrawEditor]="true"
+        [showHighlightEditor]="true"
+        [showOpenFileButton]="false"
+        [showSignatureEditor]="false"
+        [showStampEditor]="false"
+        [showTextEditor]="false"
+        [src]="src()"
+        [textLayer]="true"
+        (annotationEditorEvent)="onEditorEvent($event)"
+        (annotationEditorLayerRendered)="onEditorLayerRendered($event)"
+        (pageRendered)="onPageRendered($event)"
+        (pdfLoaded)="onPdfLoaded($event)"
+        (pdfLoadingStarts)="onLoadingStarts()"
+      ></ngx-extended-pdf-viewer>
+    </div>
+
+    <aside class="side" aria-label="Annotations">
+      <h2>Annotations ({{ annotations().length }})</h2>
+      <ol class="ann-list">
+        @for (a of annotations(); track a.id) {
+          <li>
+            <button class="jump" type="button" (click)="focusAnnotation(a.id)">
+              {{ a.kind === 'pin' ? 'Pin ' + pinNumber(a) : a.kind }} · page {{ a.page }}
+            </button>
+            <textarea
+              placeholder="Tutor comment"
+              rows="2"
+              [attr.aria-label]="'Comment for ' + a.kind + ' on page ' + a.page"
+              [id]="'ann-' + a.id"
+              [ngModel]="a.comment"
+              (ngModelChange)="updateComment(a, $event)"
+            ></textarea>
+            <small>
+              rect {{ a.rect.x | number: '1.3-3' }}, {{ a.rect.y | number: '1.3-3' }} · pdf
+              {{ a.pdfRect.join(', ') }}
+            </small>
+            <button class="remove" type="button" (click)="remove(a)">Delete</button>
+          </li>
+        }
+      </ol>
+
+      <h2>Saved JSON</h2>
+      <textarea class="json" rows="10" [ngModel]="savedJson()" (ngModelChange)="savedJson.set($event)"></textarea>
+
+      <h2>Log</h2>
+      <pre class="log">{{ log().join('\n') }}</pre>
+    </aside>
+  </div>
+</div>

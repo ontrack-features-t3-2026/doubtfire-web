@@ -1,0 +1,127 @@
+// SPIKE ONLY
+.spike {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 64px);
+}
+
+.spike-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid #ddd;
+
+  button,
+  .file {
+    padding: 4px 10px;
+    border: 1px solid #999;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  button.active {
+    background: #ffe08a;
+  }
+
+  .file input {
+    display: none;
+  }
+
+  .stats {
+    margin-left: auto;
+    color: #555;
+  }
+}
+
+.spike-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.viewer {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.viewer.pin-mode ::ng-deep .page {
+  cursor: crosshair;
+}
+
+// Pins live inside pdf.js page divs, so they need ::ng-deep.
+::ng-deep .spike-pin {
+  position: absolute;
+  z-index: 50;
+  width: 24px;
+  height: 24px;
+  margin: -24px 0 0 -12px; // tip of the marker sits on the clicked point
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #d32f2f;
+  color: #fff;
+  font: bold 11px/20px sans-serif;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
+
+.side {
+  width: 340px;
+  overflow-y: auto;
+  padding: 8px 12px;
+  border-left: 1px solid #ddd;
+  font-size: 13px;
+
+  h2 {
+    margin: 12px 0 6px;
+    font-size: 14px;
+  }
+
+  .ann-list {
+    padding-left: 18px;
+
+    li {
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 100%;
+    }
+
+    small {
+      display: block;
+      color: #666;
+    }
+  }
+
+  .jump {
+    border: none;
+    background: none;
+    padding: 0;
+    color: #1565c0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .remove {
+    font-size: 11px;
+  }
+
+  .json {
+    width: 100%;
+    font-family: monospace;
+    font-size: 11px;
+  }
+
+  .log {
+    max-height: 200px;
+    overflow-y: auto;
+    font-size: 11px;
+    white-space: pre-wrap;
+  }
+}
