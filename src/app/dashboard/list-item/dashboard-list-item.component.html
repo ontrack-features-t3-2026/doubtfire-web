@@ -54,7 +54,7 @@
         }
         @if (task.hasFeedback === true) {
           <a
-            class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-1 text-xs font-medium whitespace-nowrap text-green-800 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current dark:bg-green-500/20 dark:text-green-300"
+            class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-1 text-xs font-medium whitespace-nowrap text-green-800 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
             [attr.aria-label]="'Open staff feedback for ' + task.title"
             [routerLink]="['/projects', task.projectId, 'dashboard', task.abbreviation, 'feedback']"
           >
