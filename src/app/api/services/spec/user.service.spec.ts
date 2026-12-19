@@ -192,6 +192,22 @@ describe('UserService', () => {
     req.flush(u);
   });
 
+  it.each([true, false])('should save peer progress preference as %s', (enabled) => {
+    const user = new User();
+    user.id = 1;
+    user.displayPeerProgress = enabled;
+
+    userService.update(user).subscribe((result) => {
+      expect(result.displayPeerProgress).toBe(enabled);
+    });
+
+    const req = httpMock.expectOne('http://localhost:3000/api/users/1');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body.user.display_peer_progress).toBe(enabled);
+
+    req.flush({id: 1, display_peer_progress: enabled});
+  });
+
   it('should cache the result of a get request', () => {
     const user = new User();
     user.id = 1;

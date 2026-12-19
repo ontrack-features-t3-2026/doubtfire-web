@@ -311,6 +311,8 @@ export class Task extends Entity {
     return this.definition.maxQualityPts > 0 && this.qualityPts >= 0;
   }
 
+  public hasFeedback?: boolean;
+
   public localDueDate(): Date {
     if (this.unit.allowFlexibleDates) {
       if (this.targetDueDate) {

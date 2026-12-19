@@ -50,6 +50,23 @@ describe('EditProfileFormComponent', () => {
     component = fixture.componentInstance;
   });
 
+  it('defaults peer progress to enabled when no preference exists', () => {
+    component.ngOnInit();
+    expect(component.user.displayPeerProgress).toBe(true);
+  });
+
+  it('preserves an existing peer progress opt-out', () => {
+    user.displayPeerProgress = false;
+    component.ngOnInit();
+    expect(component.user.displayPeerProgress).toBe(false);
+  });
+
+  it('preserves an existing enabled peer progress preference', () => {
+    user.displayPeerProgress = true;
+    component.ngOnInit();
+    expect(component.user.displayPeerProgress).toBe(true);
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });

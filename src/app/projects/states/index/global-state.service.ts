@@ -100,6 +100,7 @@ export class GlobalStateService implements OnDestroy {
    * protect views from attempting to access details before they are loaded.
    */
   public isLoadingSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(true);
+  public projectLoadErrorSubject = new BehaviorSubject<boolean>(false);
 
   public showHideHeader: Subject<boolean> = new Subject<boolean>();
 
@@ -266,6 +267,7 @@ export class GlobalStateService implements OnDestroy {
 
   public ngOnDestroy(): void {
     this.isLoadingSubject.complete();
+    this.projectLoadErrorSubject.complete();
     this.showHideHeader.complete();
     this.currentViewAndEntitySubject$.complete();
   }
@@ -340,11 +342,12 @@ export class GlobalStateService implements OnDestroy {
    * Query the API for the units taught and studied by the current user.
    */
   private loadUnitsAndProjects() {
+    this.projectLoadErrorSubject.next(false);
     this.unitRoleService.query().subscribe({
       next: (_unitRoles: UnitRole[]) => {
         // unit roles are now in the cache
 
-        this.projectService.query(undefined, {params: {include_in_active: false}}).subscribe({
+        this.projectService.query(undefined, {params: {include_inactive: false}}).subscribe({
           next: (_projects: Project[]) => {
             // projects updated in cache
 
@@ -354,6 +357,8 @@ export class GlobalStateService implements OnDestroy {
           },
           error: (_response) => {
             this.alerts.error('Unable to access the units you study.', 6000);
+            this.projectLoadErrorSubject.next(true);
+            this.isLoadingSubject.next(false);
           },
         });
       },
