@@ -25,4 +25,9 @@
   @media (max-width: 599.98px) {
     padding: 0 8px;
   }
+
+  // On the smallest phones (320px), a student's header only fits with 4px padding.
+  @media (max-width: 359.98px) {
+    padding: 0 4px;
+  }
 }
