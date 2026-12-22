@@ -151,6 +151,21 @@
             <mat-icon class="message-inbox-icon">mic</mat-icon>
           </button>
         }
+
+        @if (isStaff && canRecordVideo && !isEditing) {
+          <button
+            aria-label="Record video feedback"
+            class="btn-no-outline"
+            mat-icon-button
+            matTooltip="Record video feedback"
+            matTooltipShowDelay="400"
+            type="button"
+            [hidden]="$userIsTyping | async"
+            (click)="openVideoFeedback()"
+          >
+            <mat-icon class="message-inbox-icon">videocam</mat-icon>
+          </button>
+        }
       </div>
     </div>
     <div

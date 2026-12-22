@@ -28,6 +28,8 @@ import {
 } from 'src/app/api/models/doubtfire-model';
 import {AlertService} from 'src/app/common/services/alert.service';
 import {EmojiService} from 'src/app/common/services/emoji.service';
+import {VideoFeedbackDialogComponent} from 'src/app/common/video-feedback/video-feedback-dialog.component';
+import {VideoFeedbackRecorder} from 'src/app/common/video-feedback/video-feedback-recorder';
 import {TaskCommentsViewerComponent} from '../task-comments-viewer/task-comments-viewer.component';
 import {AttachmentConfirmationDialogComponent} from './attachment-confirmation-dialog/attachment-confirmation-dialog.component';
 
@@ -555,6 +557,20 @@ export class TaskCommentComposerComponent implements AfterViewInit, DoCheck, OnC
 
     setTimeout(() => {
       this.saveDraftForTask(this.task);
+    });
+  }
+
+  /** Screen recording only exists in desktop browsers on secure origins. */
+  get canRecordVideo(): boolean {
+    return VideoFeedbackRecorder.isSupported;
+  }
+
+  openVideoFeedback(): void {
+    this.dialog.open(VideoFeedbackDialogComponent, {
+      data: {task: this.task},
+      width: '680px',
+      maxWidth: '95vw',
+      disableClose: true,
     });
   }
 

@@ -1,0 +1,25 @@
+@if (videoUrl) {
+  <video
+    autoplay
+    class="video-comment-player__video"
+    controls
+    playsinline
+    [attr.aria-label]="'Video feedback from ' + (comment.author?.name ?? 'your tutor')"
+    [src]="videoUrl"
+  ></video>
+} @else {
+  <button class="video-comment-player__load" mat-stroked-button type="button" (click)="load()">
+    @if (loading) {
+      <mat-spinner aria-hidden="true" class="mr-2 inline-block" diameter="18"></mat-spinner>
+    } @else {
+      <mat-icon aria-hidden="true">play_circle</mat-icon>
+    }
+    {{ loading ? 'Loading video…' : 'Play video feedback' }}
+    @if (sizeLabel && !loading) {
+      <span class="video-comment-player__size">({{ sizeLabel }})</span>
+    }
+  </button>
+  @if (failed) {
+    <p class="video-comment-player__error" role="alert">The video couldn’t be loaded. Try again.</p>
+  }
+}

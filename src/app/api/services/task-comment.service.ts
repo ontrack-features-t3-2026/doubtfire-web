@@ -74,6 +74,7 @@ export class TaskCommentService extends CachedEntityService<TaskComment> {
       },
       'recipientReadTime',
       'replyToId',
+      'attachmentByteSize',
       'isNew',
       {
         keys: ['text', 'comment'],
@@ -207,6 +208,12 @@ export class TaskCommentService extends CachedEntityService<TaskComment> {
       for (const prompt of prompts) {
         body.append('attachments[]', prompt);
       }
+    } else if (commentType === 'video') {
+      // A video and a voice recording can share the same file type, so the kind is sent
+      // explicitly. See docs/features/video-feedback/README.md for the API contract.
+      const extension = (data as Blob).type?.startsWith('video/mp4') ? 'mp4' : 'webm';
+      body.append('attachment', data as Blob, `video-feedback.${extension}`);
+      body.append('attachment_kind', 'video');
     } else {
       body.append('attachment', data);
     }

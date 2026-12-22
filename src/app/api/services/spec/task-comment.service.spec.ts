@@ -7,7 +7,7 @@ import {
 } from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {TestBed} from '@angular/core/testing';
-import {TaskComment} from 'src/app/api/models/doubtfire-model';
+import {Task, TaskComment} from 'src/app/api/models/doubtfire-model';
 import {FileDownloaderService} from 'src/app/common/file-downloader/file-downloader.service';
 import {EmojiService} from 'src/app/common/services/emoji.service';
 import {TaskCommentService} from '../task-comment.service';
@@ -68,5 +68,25 @@ describe('TaskCommentService discussion comments', () => {
     req.flush(null);
 
     expect(completed).toBe(true);
+  });
+
+  it('uploads video feedback with a file name and the video kind', () => {
+    const video = new Blob(['video'], {type: 'video/webm;codecs=vp9,opus'});
+    const task = {
+      project: {id: 1},
+      definition: {id: 2},
+      refreshCommentData: () => undefined,
+    } as unknown as Task;
+
+    taskCommentService.addComment(task, video, 'video').subscribe();
+
+    const req = httpMock.expectOne(
+      (request) =>
+        request.method === 'POST' &&
+        request.url.startsWith('http://localhost:3000/api/projects/1/task_def_id/2/comments'),
+    );
+    const body = req.request.body as FormData;
+    expect(body.get('attachment_kind')).toBe('video');
+    expect((body.get('attachment') as File).name).toBe('video-feedback.webm');
   });
 });

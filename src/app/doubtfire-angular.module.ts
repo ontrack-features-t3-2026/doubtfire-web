@@ -177,6 +177,8 @@ import {routes} from './app.routes';
 import {ArchiveViewerComponent} from './common/archive-viewer/archive-viewer.component';
 import {AudioPlayerComponent} from './common/audio-player/audio-player.component';
 import {AudioCommentRecorderComponent} from './common/audio-recorder/audio/audio-comment-recorder/audio-comment-recorder';
+import {VideoCommentPlayerComponent} from './common/video-feedback/video-comment-player.component';
+import {VideoFeedbackDialogComponent} from './common/video-feedback/video-feedback-dialog.component';
 import {MicrophoneTesterComponent} from './common/audio-recorder/audio/microphone-tester/microphone-tester.component';
 import {AnimatedCheckComponent} from './common/celebrate/animated-check.component';
 import {CelebrationParticlesComponent} from './common/celebrate/celebration-particles.component';
@@ -512,6 +514,8 @@ const DEFAULT_TOOLTIP_OPTIONS: MatTooltipDefaultOptions = {
     TaskCommentComposerComponent,
     AttachmentConfirmationDialogComponent,
     AudioCommentRecorderComponent,
+    VideoFeedbackDialogComponent,
+    VideoCommentPlayerComponent,
     MicrophoneTesterComponent,
     DiscussionPromptComposerComponent,
     IntelligentDiscussionPlayerComponent,

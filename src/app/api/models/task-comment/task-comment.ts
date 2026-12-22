@@ -23,6 +23,8 @@ export class TaskComment extends Entity {
   commentType: string = 'text';
   isNew: boolean;
   replyToId: number;
+  /** Size of an attached file, such as a video, so it can show before downloading. */
+  attachmentByteSize?: number;
 
   // Data calculated from the above
   initials: string;
@@ -56,7 +58,7 @@ export class TaskComment extends Entity {
   }
 
   public get isBubbleComment(): boolean {
-    return ['text', 'discussion', 'audio', 'image', 'pdf'].includes(this.commentType);
+    return ['text', 'discussion', 'audio', 'video', 'image', 'pdf'].includes(this.commentType);
   }
 
   public get isStaffAuthored(): boolean {

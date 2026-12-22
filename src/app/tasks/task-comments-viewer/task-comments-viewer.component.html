@@ -273,6 +273,12 @@
                         </div>
                       }
 
+                      @case ('video') {
+                        <div class="comment-video">
+                          <f-video-comment-player [comment]="comment"></f-video-comment-player>
+                        </div>
+                      }
+
                       @case ('discussion') {
                         <div class="comment-discussion-asdf">
                           @if (asDiscussionComment(comment); as discussionComment) {

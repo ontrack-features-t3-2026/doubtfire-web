@@ -1,0 +1,94 @@
+<h2 mat-dialog-title>Record video feedback</h2>
+
+<mat-dialog-content class="video-feedback-dialog">
+  @if (state === 'ready' || state === 'starting') {
+    <p>
+      Record your screen and voice while you go through
+      {{ data.task.definition.abbreviation }}. You can watch it before sending. Recordings stop
+      after {{ maxMinutes }} minutes.
+    </p>
+    <p class="video-feedback-dialog__privacy">
+      <mat-icon aria-hidden="true">visibility</mat-icon>
+      <span>
+        Share one tab or window, not your whole screen, so other students’ names and work aren’t
+        recorded.
+      </span>
+    </p>
+  }
+
+  @if (state === 'recording') {
+    <p aria-live="polite" class="video-feedback-dialog__status" role="status">
+      <span aria-hidden="true" class="video-feedback-dialog__dot"></span>
+      Recording {{ formatTime(elapsedSeconds) }}
+      @if (nearLimit) {
+        <span> · stops in {{ remainingSeconds }} seconds</span>
+      }
+    </p>
+    <p>Go through the submission and talk the student through your feedback.</p>
+  }
+
+  @if (state === 'preview' || state === 'sending') {
+    @if (recording) {
+      <video
+        class="video-feedback-dialog__preview"
+        controls
+        playsinline
+        [attr.aria-label]="'Preview of video feedback for ' + data.task.definition.abbreviation"
+        [src]="previewUrl"
+      ></video>
+      <p class="video-feedback-dialog__meta">
+        {{ formatTime(recording.seconds) }} · {{ formatMegabytes(recording.blob.size) }}
+      </p>
+      @if (recordingTooLarge) {
+        <p class="video-feedback-dialog__error" role="alert">
+          This video is too large to send (30 MB limit). Record a shorter one.
+        </p>
+      }
+    }
+  }
+
+  @if (error) {
+    <p class="video-feedback-dialog__error" role="alert">{{ error }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @switch (state) {
+    @case ('recording') {
+      <button color="warn" mat-flat-button type="button" (click)="stop()">
+        <mat-icon aria-hidden="true">stop</mat-icon>
+        Stop recording
+      </button>
+    }
+    @case ('preview') {
+      <button mat-button type="button" (click)="close()">Discard</button>
+      <button mat-stroked-button type="button" (click)="start()">Record again</button>
+      <button
+        color="primary"
+        mat-flat-button
+        type="button"
+        [disabled]="recordingTooLarge"
+        (click)="send()"
+      >
+        <mat-icon aria-hidden="true">send</mat-icon>
+        Send
+      </button>
+    }
+    @case ('sending') {
+      <mat-spinner aria-label="Sending video feedback" diameter="24"></mat-spinner>
+    }
+    @default {
+      <button mat-button type="button" (click)="close()">Cancel</button>
+      <button
+        color="primary"
+        mat-flat-button
+        type="button"
+        [disabled]="state === 'starting'"
+        (click)="start()"
+      >
+        <mat-icon aria-hidden="true">videocam</mat-icon>
+        Start recording
+      </button>
+    }
+  }
+</mat-dialog-actions>

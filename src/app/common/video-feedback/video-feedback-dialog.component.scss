@@ -1,0 +1,40 @@
+.video-feedback-dialog {
+  max-width: 640px;
+}
+
+.video-feedback-dialog__privacy {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.video-feedback-dialog__status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+}
+
+.video-feedback-dialog__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d32f2f;
+}
+
+.video-feedback-dialog__preview {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+  background: #000;
+}
+
+.video-feedback-dialog__meta {
+  margin-top: 4px;
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.video-feedback-dialog__error {
+  color: #b71c1c;
+}
