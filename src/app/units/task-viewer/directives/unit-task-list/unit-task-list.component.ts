@@ -51,6 +51,11 @@ export class FUnitTaskListComponent implements OnChanges, OnInit, OnDestroy {
   @Input() tasks: readonly Task[];
   @Input() isCollapsed = false;
   @Input() selectionUrlBase: unknown[] | null = null;
+  /**
+   * Add a browser history entry when a task is opened, so Back returns to the list.
+   * Used below the dashboard's single-pane breakpoint, where the list is hidden while a task is open.
+   */
+  @Input() addToHistory = false;
 
   @HostBinding('class.collapsed')
   public get collapsedHostClass(): boolean {
@@ -289,7 +294,11 @@ export class FUnitTaskListComponent implements OnChanges, OnInit, OnDestroy {
       return;
     }
 
-    this.angularRouter.navigateByUrl(urlTree, {replaceUrl: true});
+    const addEntry = this.addToHistory && !!taskDef;
+    this.angularRouter.navigateByUrl(urlTree, {
+      replaceUrl: !addEntry,
+      state: addEntry ? {fromTaskList: true} : undefined,
+    });
   }
 
   private buildSelectionUrlTree(taskDef: TaskDefinition | null) {

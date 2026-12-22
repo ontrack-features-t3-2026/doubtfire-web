@@ -212,4 +212,55 @@ describe('FUnitTaskListComponent', () => {
     expect(component.activeViewPreferenceCount).toBe(0);
     expect(component.hasModifiedViewPreferences).toBe(true);
   });
+
+  describe('browser history when a task is selected', () => {
+    const projectRoute = {
+      paramMap: of(convertToParamMap({})),
+      parent: {snapshot: {data: {project: {}}, paramMap: convertToParamMap({projectId: '7'})}},
+    } as unknown as ActivatedRoute;
+
+    const listWithRouter = (addToHistory: boolean) => {
+      const navigateByUrl = vi.fn().mockResolvedValue(true);
+      const router = {createUrlTree: vi.fn((commands) => commands), navigateByUrl};
+      const list = new FUnitTaskListComponent(router as unknown as Router, projectRoute);
+      list.addToHistory = addToHistory;
+      list.selectedTaskDefinition$ = new BehaviorSubject<TaskDefinition>(null);
+      return {list, navigateByUrl};
+    };
+
+    it('adds a history entry when opening a task in the single-pane layout', () => {
+      const {list, navigateByUrl} = listWithRouter(true);
+
+      list.setSelectedTaskDefinition(taskDefinition(1, 'P1'));
+
+      expect(navigateByUrl).toHaveBeenCalledWith(['/projects', '7', 'dashboard', 'P1'], {
+        replaceUrl: false,
+        state: {fromTaskList: true},
+      });
+    });
+
+    it('replaces the history entry when closing a task in the single-pane layout', () => {
+      const {list, navigateByUrl} = listWithRouter(true);
+      const task = taskDefinition(1, 'P1');
+      list.selectedTaskDef = task;
+
+      list.setSelectedTaskDefinition(task);
+
+      expect(navigateByUrl).toHaveBeenCalledWith(['/projects', '7', 'dashboard'], {
+        replaceUrl: true,
+        state: undefined,
+      });
+    });
+
+    it('keeps replacing the history entry on wider screens', () => {
+      const {list, navigateByUrl} = listWithRouter(false);
+
+      list.setSelectedTaskDefinition(taskDefinition(1, 'P1'));
+
+      expect(navigateByUrl).toHaveBeenCalledWith(['/projects', '7', 'dashboard', 'P1'], {
+        replaceUrl: true,
+        state: undefined,
+      });
+    });
+  });
 });
