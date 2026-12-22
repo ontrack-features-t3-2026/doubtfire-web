@@ -20,4 +20,9 @@
     color: black;
     transform: scale(1.5);
   }
+
+  // Staff see two menu buttons in a unit, so phones need narrower side padding to fit 360px.
+  @media (max-width: 599.98px) {
+    padding: 0 8px;
+  }
 }
