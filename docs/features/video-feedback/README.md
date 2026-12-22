@@ -13,6 +13,8 @@ it as a feedback comment. Students play it in the task's comment thread.
 | "Record video feedback" button (staff only) | `src/app/tasks/task-comment-composer/task-comment-composer.component.*` |
 | Upload | `TaskCommentService.addComment(task, blob, 'video')` |
 
+**Switched off for now:** `videoFeedback: false` in `src/environments/environment*.ts`. Set it to `true` once the API change (doubtfire-api branch `feat/video-feedback-api`) is merged, so a video is never saved as audio.
+
 **Who sees the button:** staff on the task, in a browser that can record the screen (desktop Chrome, Edge, Firefox, Safari on HTTPS or `localhost`). Phones and plain-HTTP addresses don't show it.
 
 **Limits:** 5 minutes, stopping by itself, with a warning in the last 30 seconds. About 700 kbps video + 64 kbps audio, so 5 minutes is about 28.7 MB, under the 30 MB comment limit. A larger file can't be sent.
@@ -23,7 +25,7 @@ it as a feedback comment. Students play it in the task's comment thread.
 
 **Playback:** the player shows the size first and only downloads the video when someone presses play.
 
-## API contract (not built yet)
+## API contract (built in doubtfire-api `feat/video-feedback-api`)
 
 The web sends the video to the existing comment endpoint:
 

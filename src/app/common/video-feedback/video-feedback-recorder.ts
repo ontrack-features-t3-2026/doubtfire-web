@@ -1,3 +1,4 @@
+import {environment} from 'src/environments/environment';
 import {Injectable} from '@angular/core';
 
 /** Longest video feedback a tutor can record. */
@@ -70,6 +71,11 @@ export class VideoFeedbackRecorder {
       !!navigator.mediaDevices?.getUserMedia &&
       pickVideoFeedbackMimeType((type) => MediaRecorder.isTypeSupported(type)) !== null
     );
+  }
+
+  /** Offered only when switched on in the environment and the browser can record the screen. */
+  public static get isAvailable(): boolean {
+    return environment.videoFeedback && VideoFeedbackRecorder.isSupported;
   }
 
   public get isRecording(): boolean {

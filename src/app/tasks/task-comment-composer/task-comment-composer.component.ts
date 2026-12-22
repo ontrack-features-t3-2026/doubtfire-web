@@ -560,9 +560,9 @@ export class TaskCommentComposerComponent implements AfterViewInit, DoCheck, OnC
     });
   }
 
-  /** Screen recording only exists in desktop browsers on secure origins. */
+  /** Off until the API supports video; screen recording also needs a desktop browser. */
   get canRecordVideo(): boolean {
-    return VideoFeedbackRecorder.isSupported;
+    return VideoFeedbackRecorder.isAvailable;
   }
 
   openVideoFeedback(): void {

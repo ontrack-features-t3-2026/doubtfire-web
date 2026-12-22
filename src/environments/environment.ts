@@ -3,6 +3,9 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
+  // Turn on once the API stores video comments (doubtfire-api feat/video-feedback-api).
+  // Until then the API would save a screen recording as an audio-only comment.
+  videoFeedback: false,
   production: false,
   sentryDsn: '',
   sentryRelease: '',
