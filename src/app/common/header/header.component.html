@@ -51,7 +51,7 @@
       (currentUser.role === 'Admin' ||
         (!currentUnitRole?.observerOnly && !(currentUser.observeAllUnits && !currentUnitRole)))
     ) {
-      <button mat-icon-button (click)="showMyQr()">
+      <button aria-label="Show my QR code" mat-icon-button (click)="showMyQr()">
         <mat-icon>qr_code_scanner</mat-icon>
       </button>
     }
@@ -86,7 +86,12 @@
       }
     </mat-menu>
 
-    <button mat-button [matMenuTriggerFor]="menu2">
+    <button
+      aria-label="Account menu"
+      class="max-[599.98px]:min-w-12 max-[599.98px]:px-2"
+      mat-button
+      [matMenuTriggerFor]="menu2"
+    >
       <user-icon [size]="32" [user]="currentUser"></user-icon>
     </button>
     <mat-menu #menu2="matMenu">

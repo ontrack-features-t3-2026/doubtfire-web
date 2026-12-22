@@ -18,6 +18,7 @@ import {NotificationsComponent} from './notifications/notifications.component';
 import {resolveProject} from './projects/project.resolver';
 import {UnitContentViewerComponent} from './projects/states/content/unit-content-viewer.component';
 import {ProjectDashboardComponent} from './projects/states/dashboard/project-dashboard/project-dashboard.component';
+import {projectDashboardMatcher} from './projects/states/dashboard/project-dashboard/project-dashboard.route-matcher';
 import {ProjectGroupsStateComponent} from './projects/states/groups/project-groups-state.component';
 import {JplagReportViewerComponent} from './projects/states/jplag/jplag-report-viewer.component';
 import {ProjectPlanComponent} from './projects/states/plan/project-plan.component';
@@ -368,12 +369,7 @@ export const routes: Routes = [
         children: [
           {path: '', pathMatch: 'full', redirectTo: 'dashboard'},
           {
-            path: 'dashboard',
-            component: ProjectDashboardComponent,
-            data: {task: 'Dashboard'},
-          },
-          {
-            path: 'dashboard/:taskAbbreviation',
+            matcher: projectDashboardMatcher,
             component: ProjectDashboardComponent,
             data: {task: 'Dashboard'},
           },
