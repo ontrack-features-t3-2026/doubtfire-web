@@ -19,7 +19,12 @@ import {AlertService} from 'src/app/common/services/alert.service';
 import {TabManagementBase} from 'src/app/common/tabs/tab-management';
 
 type AnalyticsTabKey =
-  'progress' | 'tasks-awaiting-feedback' | 'resubmissions' | 'tutor-times' | 'download-data';
+  | 'progress'
+  | 'tasks-awaiting-feedback'
+  | 'resubmissions'
+  | 'feedback-turnaround'
+  | 'tutor-times'
+  | 'download-data';
 
 interface AnalyticsTab {
   label: string;
@@ -45,6 +50,7 @@ export class UnitAnalyticsComponent
     {label: 'Progress', routeSegment: 'progress'},
     // {label: 'Tasks Awaiting Feedback', routeSegment: 'tasks-awaiting-feedback'},
     // {label: 'Resubmissions', routeSegment: 'resubmissions'},
+    {label: 'Feedback Turnaround', routeSegment: 'feedback-turnaround'},
     {label: 'Tutor Times', routeSegment: 'tutor-times'},
     {label: 'Download Data', routeSegment: 'download-data'},
   ];

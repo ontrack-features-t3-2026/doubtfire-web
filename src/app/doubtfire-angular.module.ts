@@ -354,6 +354,7 @@ import {StackedAreaStatusChartComponent} from './units/states/analytics/directiv
 import {StackedAreaSubmissionChartComponent} from './units/states/analytics/directives/charts/stacked-area-submission-chart/stacked-area-submission-chart.component';
 import {TargetGradeSankeyComponent} from './units/states/analytics/directives/charts/target-grade-sankey/target-grade-sankey.component';
 import {TaskStatusSummaryChartsComponent} from './units/states/analytics/directives/charts/task-status-summary-charts/task-status-summary-charts.component';
+import {FeedbackTurnaroundComponent} from './units/states/analytics/directives/feedback-turnaround/feedback-turnaround.component';
 import {UnitAnalyticsComponent} from './units/states/analytics/unit-analytics-route.component';
 import {ChangeTargetGradeActionComponent} from './units/states/edit/directives/unit-communications-editor/actions/change-target-grade-action/change-target-grade-action.component';
 import {CommunicationActionsComponent} from './units/states/edit/directives/unit-communications-editor/actions/communication-actions.component';
@@ -676,6 +677,7 @@ const DEFAULT_TOOLTIP_OPTIONS: MatTooltipDefaultOptions = {
     UnitDetailsEditorComponent,
     PortfolioGradeSelectStepComponent,
     AnalyticsTutorTimesComponent,
+    FeedbackTurnaroundComponent,
     PortfolioIncludedTasksComponent,
     PortfolioReviewStepComponent,
     OverseerScriptEditorModalComponent,

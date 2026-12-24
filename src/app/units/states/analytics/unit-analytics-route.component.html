@@ -38,6 +38,9 @@
           </mat-card-content>
         </mat-card>
       }
+      @case ('feedback-turnaround') {
+        <f-feedback-turnaround [unit]="unit" />
+      }
       @case ('tutor-times') {
         <f-analytics-tutor-times
           [downloadCsvFn]="downloadCsv"
