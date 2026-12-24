@@ -1,0 +1,70 @@
+<mat-card appearance="outlined" class="mt-2.5 p-4">
+  <mat-card-header class="flex flex-wrap items-center justify-between gap-2">
+    <mat-card-title>Feedback turnaround by tutorial</mat-card-title>
+    <mat-button-toggle-group
+      aria-label="Feedback period"
+      [value]="range"
+      (change)="setRange($event.value)"
+    >
+      <mat-button-toggle value="all">Whole teaching period</mat-button-toggle>
+      <mat-button-toggle value="last-4-weeks">Last 4 weeks</mat-button-toggle>
+    </mat-button-toggle-group>
+  </mat-card-header>
+
+  <mat-card-content>
+    <p class="text-sm opacity-80">
+      Days do not count teaching breaks. "Waiting now" is tasks that are Ready for Feedback;
+      "Average turnaround" is the time from a task's latest submission to its assessment.
+    </p>
+
+    @if (loading) {
+      <div class="flex justify-center p-6"><mat-spinner diameter="32" /></div>
+    } @else if (failed) {
+      <p role="alert">Could not load feedback turnaround. Please try again later.</p>
+    } @else if (rows.length === 0) {
+      <p>No submissions yet in this unit.</p>
+    } @else {
+      @if (slowestTutorial; as slowest) {
+        <p class="text-sm">
+          Slowest average turnaround:
+          <strong>{{ slowest.tutorialAbbreviation ?? 'No tutorial' }}</strong>
+          ({{ slowest.averageTurnaroundDays }} days)
+        </p>
+      }
+
+      <table mat-table [dataSource]="rows" class="w-full">
+        <ng-container matColumnDef="tutorial">
+          <th mat-header-cell *matHeaderCellDef>Tutorial</th>
+          <td mat-cell *matCellDef="let row">{{ row.tutorialAbbreviation ?? 'No tutorial' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="tutor">
+          <th mat-header-cell *matHeaderCellDef>Tutor</th>
+          <td mat-cell *matCellDef="let row">{{ row.tutorName ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="waitingCount">
+          <th mat-header-cell *matHeaderCellDef>Waiting now</th>
+          <td mat-cell *matCellDef="let row">{{ row.waitingCount }}</td>
+        </ng-container>
+        <ng-container matColumnDef="averageWaitingDays">
+          <th mat-header-cell *matHeaderCellDef>Average wait so far (days)</th>
+          <td mat-cell *matCellDef="let row">{{ row.averageWaitingDays ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="longestWaitingDays">
+          <th mat-header-cell *matHeaderCellDef>Longest wait (days)</th>
+          <td mat-cell *matCellDef="let row">{{ row.longestWaitingDays }}</td>
+        </ng-container>
+        <ng-container matColumnDef="assessedCount">
+          <th mat-header-cell *matHeaderCellDef>Feedback given</th>
+          <td mat-cell *matCellDef="let row">{{ row.assessedCount }}</td>
+        </ng-container>
+        <ng-container matColumnDef="averageTurnaroundDays">
+          <th mat-header-cell *matHeaderCellDef>Average turnaround (days)</th>
+          <td mat-cell *matCellDef="let row">{{ row.averageTurnaroundDays ?? '—' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    }
+  </mat-card-content>
+</mat-card>
