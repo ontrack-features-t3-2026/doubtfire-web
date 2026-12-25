@@ -32,6 +32,16 @@ export class ExtensionCommentComponent {
     return subject + message;
   }
 
+  /** Staff-only summary of this student's extension history, or null when not available. */
+  get requestHistory(): string | null {
+    const counts = this.comment.studentExtensionRequests;
+    if (!this.isNotStudent || !counts) {
+      return null;
+    }
+    const requests = counts.requested === 1 ? 'request' : 'requests';
+    return `${counts.requested} extension ${requests} in this unit (${counts.granted} granted)`;
+  }
+
   get isStudent() {
     return !this.isNotStudent;
   }

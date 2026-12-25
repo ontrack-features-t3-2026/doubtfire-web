@@ -14,6 +14,9 @@ export class ExtensionComment extends TaskComment {
   dateAssessed: Date;
   weeksRequested: number;
 
+  /** Staff only: this student's extension requests in the unit. Absent for students. */
+  studentExtensionRequests?: {requested: number; granted: number};
+
   taskStatus: string;
   taskDueDate: Date;
   taskExtensions: number;
