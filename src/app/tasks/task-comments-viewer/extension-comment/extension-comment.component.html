@@ -13,6 +13,9 @@
         {{ message }} <br />
         <strong> reason:</strong> {{ comment.text }}
       </p>
+      @if (requestHistory) {
+        <p class="fade-text" data-testid="extension-request-history">{{ requestHistory }}</p>
+      }
       @if (isNotStudent) {
         <div class="flex flex-row items-center justify-evenly">
           <button
