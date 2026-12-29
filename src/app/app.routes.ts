@@ -68,6 +68,17 @@ function unitCodeContentRouteMatcher(segments: UrlSegment[]): UrlMatchResult | n
   };
 }
 
+function projectDashboardRouteMatcher(segments: UrlSegment[]): UrlMatchResult | null {
+  if (segments[0]?.path !== 'dashboard' || segments.length > 2) {
+    return null;
+  }
+
+  return {
+    consumed: segments,
+    posParams: segments[1] ? {taskAbbreviation: segments[1]} : {},
+  };
+}
+
 export const routes: Routes = [
   {path: '', pathMatch: 'full', redirectTo: 'home'},
   {path: 'home', component: HomeComponent},
@@ -368,12 +379,7 @@ export const routes: Routes = [
         children: [
           {path: '', pathMatch: 'full', redirectTo: 'dashboard'},
           {
-            path: 'dashboard',
-            component: ProjectDashboardComponent,
-            data: {task: 'Dashboard'},
-          },
-          {
-            path: 'dashboard/:taskAbbreviation',
+            matcher: projectDashboardRouteMatcher,
             component: ProjectDashboardComponent,
             data: {task: 'Dashboard'},
           },
