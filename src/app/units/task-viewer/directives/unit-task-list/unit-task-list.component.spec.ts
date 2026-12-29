@@ -92,7 +92,7 @@ describe('FUnitTaskListComponent', () => {
 
     fixture.detectChanges();
 
-    const taskRow = fixture.nativeElement.querySelector('mat-list-item') as HTMLElement;
+    const taskRow = fixture.nativeElement.querySelector('button.task-row') as HTMLElement;
     expect(taskRow).not.toBeNull();
     expect(taskRow.textContent).toContain('Research Proposal');
     expect(taskRow.textContent).toContain('P1 - Pass Task');
@@ -211,5 +211,148 @@ describe('FUnitTaskListComponent', () => {
     expect(component.filteredTaskDefinitions).toEqual([targetGradeTask, beyondTargetGradeTask]);
     expect(component.activeViewPreferenceCount).toBe(0);
     expect(component.hasModifiedViewPreferences).toBe(true);
+  });
+
+  describe('task row accessibility', () => {
+    let firstTask: TaskDefinition;
+    let secondTask: TaskDefinition;
+
+    const getRows = (): HTMLButtonElement[] =>
+      Array.from(fixture.nativeElement.querySelectorAll('button.task-row'));
+
+    beforeEach(() => {
+      firstTask = {
+        ...taskDefinition(1, 'P1'),
+        name: 'Hello World',
+        targetGradeText: 'Pass',
+        isGroupTask: () => false,
+        unit: {id: 20},
+      } as TaskDefinition;
+
+      secondTask = {
+        ...taskDefinition(2, 'P2'),
+        name: 'Picture Drawing',
+        targetGradeText: 'Pass',
+        isGroupTask: () => false,
+        unit: {id: 20},
+      } as TaskDefinition;
+
+      component.mode = 'all-tasks';
+      component.taskDefinitions = [firstTask, secondTask];
+      component.tasks = [];
+      component.selectedTaskDefinition$ = new BehaviorSubject<TaskDefinition>(null);
+
+      fixture.detectChanges();
+    });
+
+    it('exposes task rows as native buttons', () => {
+      const rows = getRows();
+
+      expect(rows.length).toBe(2);
+
+      rows.forEach((row) => {
+        expect(row.tagName).toBe('BUTTON');
+        expect(row.type).toBe('button');
+        expect(row.disabled).toBe(false);
+      });
+    });
+
+    it('provides an accessible name for each task row', () => {
+      const rows = getRows();
+
+      expect(rows[0].getAttribute('aria-label')).toBe('P1 - Hello World');
+
+      expect(rows[1].getAttribute('aria-label')).toBe('P2 - Picture Drawing');
+    });
+
+    it('makes task rows keyboard focusable', () => {
+      const rows = getRows();
+
+      rows.forEach((row) => {
+        expect(row.tabIndex).toBe(0);
+      });
+
+      rows[0].focus();
+      expect(document.activeElement).toBe(rows[0]);
+
+      rows[1].focus();
+      expect(document.activeElement).toBe(rows[1]);
+    });
+
+    it('exposes unselected tasks as not pressed', () => {
+      const rows = getRows();
+
+      expect(rows[0].getAttribute('aria-pressed')).toBe('false');
+      expect(rows[1].getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('exposes the selected task as pressed', () => {
+      component.selectedTaskDefinition$.next(firstTask);
+      fixture.detectChanges();
+
+      const rows = getRows();
+
+      expect(rows[0].getAttribute('aria-pressed')).toBe('true');
+      expect(rows[1].getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('updates the pressed state when selection changes', () => {
+      component.selectedTaskDefinition$.next(firstTask);
+      fixture.detectChanges();
+
+      component.selectedTaskDefinition$.next(secondTask);
+      fixture.detectChanges();
+
+      const rows = getRows();
+
+      expect(rows[0].getAttribute('aria-pressed')).toBe('false');
+      expect(rows[1].getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('clears the pressed state when selection is removed', () => {
+      component.selectedTaskDefinition$.next(firstTask);
+      fixture.detectChanges();
+
+      component.selectedTaskDefinition$.next(null);
+      fixture.detectChanges();
+
+      getRows().forEach((row) => {
+        expect(row.getAttribute('aria-pressed')).toBe('false');
+      });
+    });
+
+    it('keeps keyboard focus independent of task selection', () => {
+      component.selectedTaskDefinition$.next(firstTask);
+      fixture.detectChanges();
+
+      const rows = getRows();
+      rows[1].focus();
+
+      expect(document.activeElement).toBe(rows[1]);
+      expect(rows[0].getAttribute('aria-pressed')).toBe('true');
+      expect(rows[1].getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('supports a task being focused and selected simultaneously', () => {
+      component.selectedTaskDefinition$.next(firstTask);
+      fixture.detectChanges();
+
+      const row = getRows()[0];
+      row.focus();
+
+      expect(document.activeElement).toBe(row);
+      expect(row.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('connects native button activation to task selection', () => {
+      const selectionSpy = vi
+        .spyOn(component, 'setSelectedTaskDefinition')
+        .mockImplementation(() => {});
+
+      getRows()[0].click();
+
+      expect(selectionSpy).toHaveBeenCalledTimes(1);
+      expect(selectionSpy).toHaveBeenCalledWith(firstTask);
+    });
   });
 });

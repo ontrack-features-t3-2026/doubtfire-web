@@ -184,10 +184,14 @@
   }
 
   <div class="scrollable min-h-0 flex-1 overflow-x-hidden" itemSize="60">
-    <mat-nav-list #taskDefinitions>
-      @for (taskDef of filteredTaskDefinitions; track taskDef) {
-        <mat-list-item
-          class="flex w-full cursor-pointer items-center border-b border-gray-200 p-1"
+    <mat-list #taskDefinitions aria-label="Unit tasks">
+      @for (taskDef of filteredTaskDefinitions; track taskDef.id) {
+        <button
+          class="task-row flex w-full cursor-pointer items-center border-b border-gray-200 p-1 text-left"
+          mat-list-item
+          type="button"
+          [attr.aria-label]="taskDef.abbreviation + ' - ' + taskDef.name"
+          [attr.aria-pressed]="isSelectedTaskDefinition(taskDef)"
           [disableRipple]="true"
           [ngClass]="{
             'bg-blue-50 hover:bg-blue-50': isSelectedTaskDefinition(taskDef),
@@ -233,7 +237,7 @@
               }
             }
           }
-        </mat-list-item>
+        </button>
       } @empty {
         <div class="text-muted text-center">No tasks to display</div>
       }
@@ -267,6 +271,6 @@
           }
         </mat-list-item>
       }
-    </mat-nav-list>
+    </mat-list>
   </div>
 </div>

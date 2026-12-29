@@ -8,6 +8,8 @@ $my-palette: mat.m2-define-palette($md-formatif);
 :host {
   --background-gray: rgba(0, 0, 0, 0.04);
   padding-right: 8px;
+  max-width: 100%;
+  min-width: 0;
 }
 
 :host(.collapsed) {
@@ -105,4 +107,15 @@ $my-palette: mat.m2-define-palette($md-formatif);
 
 .tasks-viewport {
   height: 100%;
+}
+
+.task-row {
+  &:focus-visible {
+    outline: 3px solid #3730a3;
+    outline-offset: -3px;
+  }
+
+  &[aria-pressed='true'] {
+    box-shadow: inset 4px 0 0 #3730a3;
+  }
 }
