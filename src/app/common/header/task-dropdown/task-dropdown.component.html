@@ -1,10 +1,20 @@
 <span class="flex flex-row items-center">
   @if (currentView === 'PROJECT' && currentProject !== null && currentUnit.currentUserIsStaff) {
-    <mat-icon class="f-breadcrumb">chevron_right</mat-icon>
-    <button #menuState="matMenuTrigger" mat-button [matMenuTriggerFor]="menu">
+    <mat-icon class="f-breadcrumb max-[599.98px]:hidden">chevron_right</mat-icon>
+    <!-- Below 600px only an icon shows, so the header fits a phone without scrolling. -->
+    <button
+      #menuState="matMenuTrigger"
+      aria-label="Staff Tasks menu"
+      class="max-[599.98px]:min-w-0 max-[599.98px]:px-2"
+      mat-button
+      [matMenuTriggerFor]="menu"
+    >
       <span class="flex flex-row items-center">
-        <span> Staff Tasks </span>
-        <mat-icon>{{ menuState.menuOpen ? 'arrow_drop_up' : 'arrow_drop_down' }} </mat-icon>
+        <span class="max-[599.98px]:hidden"> Staff Tasks </span>
+        <mat-icon aria-hidden="true" class="fl-sm:hidden">school</mat-icon>
+        <mat-icon aria-hidden="true" class="max-[599.98px]:hidden"
+          >{{ menuState.menuOpen ? 'arrow_drop_up' : 'arrow_drop_down' }}
+        </mat-icon>
       </span>
     </button>
     <mat-menu #menu="matMenu">
@@ -43,11 +53,20 @@
     </mat-menu>
   }
   @if (currentActivity) {
-    <mat-icon class="f-breadcrumb">chevron_right</mat-icon>
-    <button #menuState="matMenuTrigger" mat-button [matMenuTriggerFor]="menu2">
+    <mat-icon class="f-breadcrumb max-[599.98px]:hidden">chevron_right</mat-icon>
+    <button
+      #menuState="matMenuTrigger"
+      class="max-[599.98px]:min-w-0 max-[599.98px]:px-2"
+      mat-button
+      [attr.aria-label]="menuText + ' menu'"
+      [matMenuTriggerFor]="menu2"
+    >
       <span class="flex flex-row items-center">
-        <span>{{ menuText }}</span>
-        <mat-icon>{{ menuState.menuOpen ? 'arrow_drop_up' : 'arrow_drop_down' }} </mat-icon>
+        <span class="max-[599.98px]:hidden">{{ menuText }}</span>
+        <mat-icon aria-hidden="true" class="fl-sm:hidden">menu</mat-icon>
+        <mat-icon aria-hidden="true" class="max-[599.98px]:hidden"
+          >{{ menuState.menuOpen ? 'arrow_drop_up' : 'arrow_drop_down' }}
+        </mat-icon>
       </span>
     </button>
     <mat-menu #menu2="matMenu">

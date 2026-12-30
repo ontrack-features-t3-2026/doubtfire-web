@@ -30,3 +30,13 @@
     width: max-content;
   }
 }
+
+// On phones, less padding lets Task Details, Task Sheet and Your Submission fit side by
+// side (about 300px instead of 408px). Wider tab sets, such as staff views, still scroll.
+@media (max-width: 599.98px) {
+  :host ::ng-deep .task-dashboard-tabs .mat-mdc-tab {
+    min-width: 0;
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+}

@@ -146,28 +146,88 @@
 </ng-template>
 
 @if (project$ | async; as project) {
-  <div class="h-[calc(100vh-100px)] w-full overflow-hidden">
-    <div #boundary class="flex h-full min-h-0 flex-row">
+  <div class="flex h-[calc(100dvh-100px)] w-full flex-col overflow-hidden">
+    <!-- Below 960px the list, the progress overview, the task and its comments each get the full width, one at a time. -->
+    @if (isSinglePane) {
+      @if (selectedTaskDefinition$ | async; as selectedTaskDefinition) {
+        <div class="flex shrink-0 items-center gap-1 border-b border-gray-200 bg-white px-1 py-0.5">
+          <button
+            mat-icon-button
+            type="button"
+            [attr.aria-label]="phoneCommentsOpen ? 'Back to task' : 'Back to tasks'"
+            [matTooltip]="phoneCommentsOpen ? 'Back to task' : 'Back to tasks'"
+            (click)="phoneCommentsOpen ? closePhoneComments() : backToTasks()"
+          >
+            <mat-icon aria-hidden="true">arrow_back</mat-icon>
+          </button>
+          <h2 #taskHeading class="m-0 min-w-0 flex-1 truncate text-base font-bold" tabindex="-1">
+            {{ selectedTaskDefinition.abbreviation }} {{ selectedTaskDefinition.name }}
+            @if (phoneCommentsOpen) {
+              <span class="font-normal text-gray-600"> · Comments</span>
+            }
+          </h2>
+          @if (!phoneCommentsOpen) {
+            <button
+              mat-icon-button
+              matTooltip="Comments"
+              type="button"
+              [attr.aria-label]="
+                newCommentsOnOpen ? 'Comments, ' + newCommentsOnOpen + ' new' : 'Comments'
+              "
+              (click)="openPhoneComments()"
+            >
+              <mat-icon
+                aria-hidden="true"
+                matBadgeColor="accent"
+                matBadgeSize="small"
+                [matBadge]="newCommentsOnOpen || null"
+                >forum</mat-icon
+              >
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="shrink-0 px-2 pt-1">
+          <mat-button-toggle-group
+            aria-label="Show tasks or progress"
+            class="w-full"
+            [value]="showProgress ? 'progress' : 'tasks'"
+            (change)="showProgress = $event.value === 'progress'"
+          >
+            <mat-button-toggle class="flex-1" value="tasks">Tasks</mat-button-toggle>
+            <mat-button-toggle class="flex-1" value="progress">Progress</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+      }
+    }
+    <div #boundary class="flex min-h-0 flex-1 flex-row">
       @if (subs$ | async) {
         @if (isProjectTaskListReady(project)) {
           <f-unit-task-list
             #leftPanel
             class="h-full min-h-0 flex-none p-1"
+            tabindex="-1"
+            [addToHistory]="isSinglePane"
+            [class.hidden]="isSinglePane && (showProgress || (selectedTaskDefinition$ | async))"
             [isCollapsed]="taskListCollapsed"
             [mode]="'project'"
             [project]="project"
             [selectedTaskDefinition$]="selectedTaskDefinition$"
             [selectionUrlBase]="taskSelectionUrlBase"
-            [style.width.px]="leftWidth"
+            [style.width]="isSinglePane ? '100%' : leftWidth + 'px'"
             [taskDefinitions]="taskDefinitionsForProject(project)"
             [tasks]="project.tasks"
           ></f-unit-task-list>
         } @else {
-          <div class="h-full min-h-0 flex-none" [style.width.px]="leftWidth">
+          <div
+            class="h-full min-h-0 flex-none"
+            [class.hidden]="isSinglePane && showProgress"
+            [style.width]="isSinglePane ? '100%' : leftWidth + 'px'"
+          >
             <ng-container *ngTemplateOutlet="TaskListSkeleton"></ng-container>
           </div>
         }
-        <div class="relative flex-none" [style.width.px]="3">
+        <div class="relative flex-none" [class.hidden]="isSinglePane" [style.width.px]="3">
           <div
             #leftResizerEl
             cdkDrag
@@ -181,12 +241,15 @@
         </div>
       }
       @if (selectedTaskDefinition$ | async; as selectedTaskDefinition) {
-        <div class="min-w-0 flex-1 rounded-lg bg-white p-1">
+        <div
+          class="min-w-0 flex-1 rounded-lg bg-white p-1"
+          [class.hidden]="isSinglePane && phoneCommentsOpen"
+        >
           <f-task-dashboard
             [task]="project.findTaskForDefinition(selectedTaskDefinition.id)"
           ></f-task-dashboard>
         </div>
-        @if (commentsCollapsed) {
+        @if (commentsCollapsed && !isSinglePane) {
           <button
             aria-label="Open task comments"
             class="comments-floating-toggle"
@@ -204,12 +267,13 @@
         }
         <div
           #commentspanel
-          class="comments-sidebar w-1/4 flex-none bg-white p-1"
-          [class.comments-sidebar--narrow]="isCommentsNarrow"
-          [class.comments-sidebar--wide]="!isCommentsNarrow"
-          [class.hidden]="commentsPanelCollapsed"
+          class="comments-sidebar bg-white p-1"
+          [class.comments-sidebar--narrow]="isCommentsNarrow && !isSinglePane"
+          [class.comments-sidebar--wide]="!isCommentsNarrow && !isSinglePane"
+          [class.hidden]="isSinglePane ? !phoneCommentsOpen : commentsPanelCollapsed"
+          [ngClass]="isSinglePane ? 'min-w-0 flex-1' : 'w-1/4 flex-none'"
         >
-          @if (!commentsCollapsed) {
+          @if (!commentsCollapsed && !isSinglePane) {
             <button
               aria-label="Collapse task comments"
               class="comments-sidebar__collapse"
@@ -224,17 +288,23 @@
             </button>
           }
           <task-comments-viewer
-            [commentsVisible]="!commentsPanelCollapsed"
+            [commentsVisible]="isSinglePane ? phoneCommentsOpen : !commentsPanelCollapsed"
             [task]="project.findTaskForDefinition(selectedTaskDefinition.id)"
           >
           </task-comments-viewer>
         </div>
       } @else if (!isProjectTaskListReady(project)) {
-        <div class="min-h-0 flex-1 overflow-y-auto p-1">
+        <div
+          class="min-h-0 flex-1 overflow-y-auto p-1"
+          [class.hidden]="isSinglePane && !showProgress"
+        >
           <ng-container *ngTemplateOutlet="DashboardSkeleton"></ng-container>
         </div>
       } @else {
-        <div class="min-h-0 flex-1 overflow-y-auto p-1">
+        <div
+          class="min-h-0 flex-1 overflow-y-auto p-1"
+          [class.hidden]="isSinglePane && !showProgress"
+        >
           <f-progress-dashboard
             class="w-full"
             [project]="project"
