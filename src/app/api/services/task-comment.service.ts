@@ -98,6 +98,7 @@ export class TaskCommentService extends CachedEntityService<TaskComment> {
       'dateAssessed',
       'weeksRequested',
       ['previousRequestCount', 'previous_request_count'],
+      ['previousGrantedCount', 'previous_granted_count'],
       'taskStatus',
       ['taskDueDate', 'due_date'],
       ['taskExtensions', 'extensions'],

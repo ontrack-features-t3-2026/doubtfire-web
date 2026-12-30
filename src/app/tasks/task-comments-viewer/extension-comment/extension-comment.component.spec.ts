@@ -20,12 +20,17 @@ describe('ExtensionCommentComponent request history', () => {
     fixture.componentInstance.task = {unit: staffView} as unknown as Task;
   });
 
-  function render(previousRequestCount?: number, assessed = false): string {
+  function render(
+    previousRequestCount?: number,
+    assessed = false,
+    previousGrantedCount?: number,
+  ): string {
     fixture.componentInstance.comment = {
       author: {name: 'Synthetic student'},
       text: 'Synthetic request reason',
       weeksRequested: 1,
       previousRequestCount,
+      previousGrantedCount,
       assessed,
       extensionResponse: 'Extension granted',
     } as unknown as ExtensionComment;
@@ -49,8 +54,26 @@ describe('ExtensionCommentComponent request history', () => {
     expect(render()).not.toContain('Previous requests in this unit:');
   });
 
+  it('shows how many earlier requests were granted', () => {
+    expect(render(3, false, 2)).toContain('Previous requests in this unit: 3 (2 granted)');
+  });
+
+  it('keeps showing the granted count after the request is assessed', () => {
+    expect(render(2, true, 1)).toContain('Previous requests in this unit: 2 (1 granted)');
+  });
+
+  it('shows zero granted on a first request', () => {
+    expect(render(0, false, 0)).toContain('Previous requests in this unit: 0 (0 granted)');
+  });
+
+  it('leaves out the granted part if the API has not supplied it', () => {
+    const text = render(2);
+    expect(text).toContain('Previous requests in this unit: 2');
+    expect(text).not.toContain('granted)');
+  });
+
   it('does not show staff history text in the student view', () => {
     staffView.currentUserIsStaff = false;
-    expect(render(2)).not.toContain('Previous requests in this unit:');
+    expect(render(2, false, 1)).not.toContain('Previous requests in this unit:');
   });
 });
