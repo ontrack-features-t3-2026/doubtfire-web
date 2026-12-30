@@ -18,7 +18,6 @@ import {NotificationsComponent} from './notifications/notifications.component';
 import {resolveProject} from './projects/project.resolver';
 import {UnitContentViewerComponent} from './projects/states/content/unit-content-viewer.component';
 import {ProjectDashboardComponent} from './projects/states/dashboard/project-dashboard/project-dashboard.component';
-import {projectDashboardMatcher} from './projects/states/dashboard/project-dashboard/project-dashboard.route-matcher';
 import {ProjectGroupsStateComponent} from './projects/states/groups/project-groups-state.component';
 import {JplagReportViewerComponent} from './projects/states/jplag/jplag-report-viewer.component';
 import {ProjectPlanComponent} from './projects/states/plan/project-plan.component';
@@ -66,6 +65,17 @@ function unitCodeContentRouteMatcher(segments: UrlSegment[]): UrlMatchResult | n
     posParams: {
       unitCode: segments[0],
     },
+  };
+}
+
+function projectDashboardRouteMatcher(segments: UrlSegment[]): UrlMatchResult | null {
+  if (segments[0]?.path !== 'dashboard' || segments.length > 2) {
+    return null;
+  }
+
+  return {
+    consumed: segments,
+    posParams: segments[1] ? {taskAbbreviation: segments[1]} : {},
   };
 }
 
@@ -369,7 +379,7 @@ export const routes: Routes = [
         children: [
           {path: '', pathMatch: 'full', redirectTo: 'dashboard'},
           {
-            matcher: projectDashboardMatcher,
+            matcher: projectDashboardRouteMatcher,
             component: ProjectDashboardComponent,
             data: {task: 'Dashboard'},
           },
