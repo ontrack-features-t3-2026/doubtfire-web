@@ -42,33 +42,52 @@ describe('TaskAnnotationService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('lists annotations and maps them to camelCase', () => {
+  it('lists annotations with the submission version and maps them to camelCase', () => {
     let result;
-    service.list(task).subscribe((list) => (result = list));
+    service.list(task).subscribe((snapshot) => (result = snapshot));
 
-    httpMock.expectOne({method: 'GET', url: base}).flush([json]);
+    httpMock.expectOne({method: 'GET', url: base}).flush({
+      submission_version: '2026-12-14T00:00:00.123456Z',
+      annotations: [json],
+    });
 
-    expect(result).toEqual([
-      expect.objectContaining({
-        id: 1,
-        kind: 'highlight',
-        page: 2,
-        editorData: {annotationType: 9},
-        authorName: 'Tess Tutor',
-        canEdit: true,
-      }),
-    ]);
+    expect(result).toEqual({
+      submissionVersion: '2026-12-14T00:00:00.123456Z',
+      annotations: [
+        expect.objectContaining({
+          id: 1,
+          kind: 'highlight',
+          page: 2,
+          editorData: {annotationType: 9},
+          authorName: 'Tess Tutor',
+          canEdit: true,
+        }),
+      ],
+    });
   });
 
-  it('creates several annotations in one request with snake_case fields', () => {
+  it('creates several annotations in one request with snake_case fields and submission_version', () => {
     service
-      .create(task, [
-        {kind: 'pin', page: 1, x: 0.5, y: 0.5, width: 0, height: 0, comment: 'Look here'},
-        {kind: 'highlight', page: 2, x: 0.1, y: 0.2, width: 0.3, height: 0.04, editorData: {a: 1}},
-      ])
+      .create(
+        task,
+        [
+          {kind: 'pin', page: 1, x: 0.5, y: 0.5, width: 0, height: 0, comment: 'Look here'},
+          {
+            kind: 'highlight',
+            page: 2,
+            x: 0.1,
+            y: 0.2,
+            width: 0.3,
+            height: 0.04,
+            editorData: {a: 1},
+          },
+        ],
+        '2026-12-14T00:00:00.123456Z',
+      )
       .subscribe();
 
     const req = httpMock.expectOne({method: 'POST', url: base});
+    expect(req.request.body.submission_version).toBe('2026-12-14T00:00:00.123456Z');
     expect(req.request.body.annotations).toHaveLength(2);
     expect(req.request.body.annotations[0]).toEqual({
       kind: 'pin',
@@ -84,9 +103,12 @@ describe('TaskAnnotationService', () => {
   });
 
   it('updates and deletes one annotation by id', () => {
-    service.update(task, 1, {comment: 'Changed'}).subscribe();
+    service.update(task, 1, {comment: 'Changed'}, '2026-12-14T00:00:00.123456Z').subscribe();
     const put = httpMock.expectOne({method: 'PUT', url: `${base}/1`});
-    expect(put.request.body).toEqual({comment: 'Changed'});
+    expect(put.request.body).toEqual({
+      comment: 'Changed',
+      submission_version: '2026-12-14T00:00:00.123456Z',
+    });
     put.flush(json);
 
     service.delete(task, 1).subscribe();

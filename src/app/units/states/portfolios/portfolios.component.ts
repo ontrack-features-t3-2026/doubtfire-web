@@ -149,18 +149,44 @@ export class PortfoliosComponent implements OnInit, OnDestroy {
   }
 
   public onTabChange(event: MatTabChangeEvent): void {
+    const previousTab = this.currentTab;
     const nextTab = this.tabs[event.index] ?? this.tabs[0];
     this.currentTab = nextTab;
 
     if (nextTab.routeSegment === 'select' || !this.selectedProject) {
-      this.router.navigate(['/units', this.unit.id, 'students', 'portfolios'], {
-        queryParams: this.portfolioListFilterQueryParams(),
-        replaceUrl: true,
-      });
+      this.router
+        .navigate(['/units', this.unit.id, 'students', 'portfolios'], {
+          queryParams: this.portfolioListFilterQueryParams(),
+          replaceUrl: true,
+        })
+        .then((navigated) => {
+          if (navigated === false) {
+            this.currentTab = previousTab;
+          }
+        });
       return;
     }
 
-    this.navigateToProject(this.selectedProject.id, nextTab.routeSegment);
+    this.router
+      .navigate(
+        [
+          '/units',
+          this.unit.id,
+          'students',
+          'portfolios',
+          this.selectedProject.id,
+          nextTab.routeSegment,
+        ],
+        {
+          queryParams: this.portfolioListFilterQueryParams(),
+          replaceUrl: true,
+        },
+      )
+      .then((navigated) => {
+        if (navigated === false) {
+          this.currentTab = previousTab;
+        }
+      });
   }
 
   private loadStudents(): void {

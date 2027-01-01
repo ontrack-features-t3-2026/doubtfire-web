@@ -1,0 +1,11 @@
+@defer {
+  <f-task-annotations-view
+    class="block h-full"
+    [canAnnotate]="canAnnotate"
+    [task]="task"
+  ></f-task-annotations-view>
+} @loading {
+  <div class="flex size-full items-center justify-center">
+    <mat-spinner diameter="32"></mat-spinner>
+  </div>
+}

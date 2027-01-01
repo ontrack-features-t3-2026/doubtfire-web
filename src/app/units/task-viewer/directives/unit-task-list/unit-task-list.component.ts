@@ -6,12 +6,14 @@ import {
   OnChanges,
   OnDestroy,
   OnInit,
+  Optional,
   SimpleChanges,
 } from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {BehaviorSubject, Subject, takeUntil} from 'rxjs';
 import {Project, Task, TaskDefinition} from 'src/app/api/models/doubtfire-model';
 import {TaskDefinitionNamePipe} from 'src/app/common/filters/task-definition-name.pipe';
+import {UnsavedAnnotationsService} from 'src/app/tasks/task-annotations/unsaved-annotations.service';
 
 type TaskListSortOption = 'default' | 'abbreviation' | 'targetDate' | 'startDate' | 'dueDate';
 
@@ -79,6 +81,7 @@ export class FUnitTaskListComponent implements OnChanges, OnInit, OnDestroy {
   constructor(
     private angularRouter: Router,
     private route: ActivatedRoute,
+    @Optional() private unsavedAnnotations?: UnsavedAnnotationsService,
   ) {}
 
   applyFilters() {
@@ -249,6 +252,9 @@ export class FUnitTaskListComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   setSelectedTaskDefinition(taskDef: TaskDefinition) {
+    if (!(this.unsavedAnnotations?.canLeave() ?? true)) {
+      return;
+    }
     if (this.isSelectedTaskDefinition(taskDef)) {
       this.selectedTaskDefinition$.next(null);
       this.replaceSelectionUrl(null);

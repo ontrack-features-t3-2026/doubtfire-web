@@ -6,6 +6,7 @@ import {
   NewTaskAnnotation,
   TaskAnnotation,
   TaskAnnotationChanges,
+  TaskAnnotationsSnapshot,
 } from 'src/app/api/models/task-annotation';
 import API_URL from 'src/app/config/constants/apiUrl';
 
@@ -24,6 +25,11 @@ interface TaskAnnotationJson {
   author_name: string;
   can_edit: boolean;
   created_at: string;
+}
+
+interface TaskAnnotationsListJson {
+  submission_version: string | null;
+  annotations: TaskAnnotationJson[];
 }
 
 /** Reads and changes the annotations tutors put on a task's submission PDF. */
@@ -68,15 +74,25 @@ export class TaskAnnotationService {
     return id === undefined ? base : `${base}/${id}`;
   }
 
-  public list(task: Task): Observable<TaskAnnotation[]> {
-    return this.http
-      .get<TaskAnnotationJson[]>(this.url(task))
-      .pipe(map((list) => list.map(TaskAnnotationService.fromJson)));
+  public list(task: Task): Observable<TaskAnnotationsSnapshot> {
+    return this.http.get<TaskAnnotationsListJson>(this.url(task)).pipe(
+      map((res) => ({
+        submissionVersion: res.submission_version ?? null,
+        annotations: res.annotations.map(TaskAnnotationService.fromJson),
+      })),
+    );
   }
 
   /** Saves several new annotations at once; the student is told once about all of them. */
-  public create(task: Task, annotations: NewTaskAnnotation[]): Observable<TaskAnnotation[]> {
-    const body = {annotations: annotations.map((a) => TaskAnnotationService.toJson(a))};
+  public create(
+    task: Task,
+    annotations: NewTaskAnnotation[],
+    submissionVersion: string | null,
+  ): Observable<TaskAnnotation[]> {
+    const body = {
+      submission_version: submissionVersion,
+      annotations: annotations.map((a) => TaskAnnotationService.toJson(a)),
+    };
     return this.http
       .post<TaskAnnotationJson[]>(this.url(task), body)
       .pipe(map((list) => list.map(TaskAnnotationService.fromJson)));
@@ -86,9 +102,14 @@ export class TaskAnnotationService {
     task: Task,
     id: number,
     changes: TaskAnnotationChanges,
+    submissionVersion?: string | null,
   ): Observable<TaskAnnotation> {
+    const body = {
+      ...TaskAnnotationService.toJson(changes),
+      ...(submissionVersion !== undefined ? {submission_version: submissionVersion} : {}),
+    };
     return this.http
-      .put<TaskAnnotationJson>(this.url(task, id), TaskAnnotationService.toJson(changes))
+      .put<TaskAnnotationJson>(this.url(task, id), body)
       .pipe(map(TaskAnnotationService.fromJson));
   }
 

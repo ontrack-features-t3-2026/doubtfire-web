@@ -294,7 +294,6 @@ import {TaskStatusCardComponent} from './projects/states/dashboard/directives/ta
 import {TaskSubmissionCardComponent} from './projects/states/dashboard/directives/task-dashboard/directives/task-submission-card/task-submission-card.component';
 import {TutorNotesViewComponent} from './projects/states/dashboard/directives/task-dashboard/directives/tutor-notes-view/tutor-notes-view.component';
 import {TaskDashboardComponent} from './projects/states/dashboard/directives/task-dashboard/task-dashboard.component';
-import {TaskAnnotationsViewComponent} from './tasks/task-annotations/task-annotations-view.component';
 import {ProjectDashboardComponent} from './projects/states/dashboard/project-dashboard/project-dashboard.component';
 import {DiscussionPromptsComponent} from './projects/states/discussion-prompts/discussion-prompts.component';
 import {ProjectGroupsStateComponent} from './projects/states/groups/project-groups-state.component';
@@ -330,6 +329,7 @@ import {SubmissionRequestDeniedModalComponent} from './tasks/modals/submission-r
 import {SubmissionTypeModalComponent} from './tasks/modals/submission-type-modal/submission-type-modal.component';
 import {UploadSubmissionModalComponent} from './tasks/modals/upload-submission-modal/upload-submission-modal.component';
 import {ProjectTasksListComponent} from './tasks/project-tasks-list/project-tasks-list.component';
+import {TaskAnnotationsTabComponent} from './tasks/task-annotations/task-annotations-tab.component';
 import {DiscussionPromptComposerComponent} from './tasks/task-comment-composer/discussion-prompt-composer/discussion-prompt-composer.component';
 import {TaskFeedbackTemplatesComponent} from './tasks/task-comment-composer/task-feedback-templates/task-feedback-templates.component';
 import {CommentBubbleActionComponent} from './tasks/task-comments-viewer/comment-bubble-action/comment-bubble-action.component';
@@ -861,7 +861,7 @@ const DEFAULT_TOOLTIP_OPTIONS: MatTooltipDefaultOptions = {
     },
   ],
   imports: [
-    TaskAnnotationsViewComponent,
+    TaskAnnotationsTabComponent,
     FlexLayoutModule,
     BrowserModule,
     BrowserAnimationsModule,

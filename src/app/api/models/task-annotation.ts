@@ -21,6 +21,12 @@ export interface TaskAnnotation {
   createdAt: string;
 }
 
+/** The current submission PDF version and its annotations. */
+export interface TaskAnnotationsSnapshot {
+  submissionVersion: string | null;
+  annotations: TaskAnnotation[];
+}
+
 /** What the client sends when creating an annotation. */
 export interface NewTaskAnnotation {
   kind: TaskAnnotationKind;

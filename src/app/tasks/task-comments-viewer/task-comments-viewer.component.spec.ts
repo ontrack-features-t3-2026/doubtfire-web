@@ -12,8 +12,8 @@ import {
 import {FeedbackTemplateService} from 'src/app/api/services/feedback-template.service';
 import {CommentsModalService} from 'src/app/common/modals/comments-modal/comments-modal.service';
 import {AlertService} from 'src/app/common/services/alert.service';
-import {SelectedTaskService} from 'src/app/projects/states/dashboard/selected-task.service';
 import {DoubtfireConstants} from 'src/app/config/constants/doubtfire-constants';
+import {SelectedTaskService} from 'src/app/projects/states/dashboard/selected-task.service';
 import {TaskCommentsViewerComponent} from './task-comments-viewer.component';
 
 const taskCommentServiceStub = {

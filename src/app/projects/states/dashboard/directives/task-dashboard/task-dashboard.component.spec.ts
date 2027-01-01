@@ -5,7 +5,8 @@ import {ActivatedRoute} from '@angular/router';
 import {TaskService} from 'src/app/api/services/task.service';
 import {UserService} from 'src/app/api/services/user.service';
 import {FileDownloaderService} from 'src/app/common/file-downloader/file-downloader.service';
-import {SelectedTaskService} from '../../selected-task.service';
+import {UnsavedAnnotationsService} from 'src/app/tasks/task-annotations/unsaved-annotations.service';
+import {DashboardViews, SelectedTaskService} from '../../selected-task.service';
 import {TaskDashboardComponent} from './task-dashboard.component';
 
 const emptyProvider = {};
@@ -37,5 +38,23 @@ describe('TaskDashboardComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('keeps the Annotations tab open when the tutor cancels discarding unsaved work', () => {
+    const unsaved = TestBed.inject(UnsavedAnnotationsService);
+    let allowLeave = false;
+    const unregister = unsaved.registerGuard(() => allowLeave);
+
+    component.setSelectedDashboardView(DashboardViews.annotations);
+    expect(component.currentView).toBe(DashboardViews.annotations);
+
+    component.setSelectedDashboardView(DashboardViews.details);
+    expect(component.currentView).toBe(DashboardViews.annotations);
+
+    allowLeave = true;
+    component.setSelectedDashboardView(DashboardViews.details);
+    expect(component.currentView).toBe(DashboardViews.details);
+
+    unregister();
   });
 });

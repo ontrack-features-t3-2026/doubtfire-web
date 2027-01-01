@@ -4,6 +4,7 @@ import {InstitutionSettingsComponent} from './admin/institution-settings/institu
 import {FUnitsComponent} from './admin/states/units/units.component';
 import {FUsersComponent} from './admin/states/users/users.component';
 import {roleWhitelistGuard} from './common/guards/role-whitelist.guard';
+import {unsavedAnnotationsGuard} from './common/guards/unsaved-annotations.guard';
 import {ScormPlayerComponent} from './common/scorm-player/scorm-player.component';
 import {SubmissionFilesDownloadComponent} from './common/submission-files-download/submission-files-download.component';
 import {SuccessCloseComponent} from './common/success-close/success-close.component';
@@ -212,6 +213,7 @@ export const routes: Routes = [
             path: 'students/portfolios',
             component: PortfoliosComponent,
             canActivate: [roleWhitelistGuard],
+            canDeactivate: [unsavedAnnotationsGuard],
             data: {
               task: 'Student Portfolios',
               roleWhitelist: ['Admin', 'Auditor', 'Tutor', 'Convenor'],
@@ -221,6 +223,8 @@ export const routes: Routes = [
             path: 'students/portfolios/:projectId',
             component: PortfoliosComponent,
             canActivate: [roleWhitelistGuard],
+            canDeactivate: [unsavedAnnotationsGuard],
+            runGuardsAndResolvers: 'paramsChange',
             data: {
               task: 'Student Portfolios',
               roleWhitelist: ['Admin', 'Auditor', 'Tutor', 'Convenor'],
@@ -230,6 +234,8 @@ export const routes: Routes = [
             path: 'students/portfolios/:projectId/:tab',
             component: PortfoliosComponent,
             canActivate: [roleWhitelistGuard],
+            canDeactivate: [unsavedAnnotationsGuard],
+            runGuardsAndResolvers: 'paramsChange',
             data: {
               task: 'Student Portfolios',
               roleWhitelist: ['Admin', 'Auditor', 'Tutor', 'Convenor'],
@@ -239,6 +245,8 @@ export const routes: Routes = [
             path: 'students/portfolios/:projectId/:tab/:taskAbbreviation',
             component: PortfoliosComponent,
             canActivate: [roleWhitelistGuard],
+            canDeactivate: [unsavedAnnotationsGuard],
+            runGuardsAndResolvers: 'paramsChange',
             data: {
               task: 'Student Portfolios',
               roleWhitelist: ['Admin', 'Auditor', 'Tutor', 'Convenor'],
@@ -362,6 +370,8 @@ export const routes: Routes = [
       {
         path: ':projectId',
         component: ProjectRootStateComponent,
+        canDeactivate: [unsavedAnnotationsGuard],
+        runGuardsAndResolvers: 'paramsChange',
         resolve: {
           project: resolveProject,
         },
@@ -370,11 +380,14 @@ export const routes: Routes = [
           {
             path: 'dashboard',
             component: ProjectDashboardComponent,
+            canDeactivate: [unsavedAnnotationsGuard],
             data: {task: 'Dashboard'},
           },
           {
             path: 'dashboard/:taskAbbreviation',
             component: ProjectDashboardComponent,
+            canDeactivate: [unsavedAnnotationsGuard],
+            runGuardsAndResolvers: 'paramsChange',
             data: {task: 'Dashboard'},
           },
           {path: 'plan', component: ProjectPlanComponent, data: {task: 'Plan Tasks'}},

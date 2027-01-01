@@ -4,9 +4,11 @@ import {
   Input,
   OnChanges,
   OnInit,
+  Optional,
   SimpleChanges,
+  ViewChild,
 } from '@angular/core';
-import {MatTabChangeEvent} from '@angular/material/tabs';
+import {MatTabChangeEvent, MatTabGroup} from '@angular/material/tabs';
 import {ActivatedRoute, Params} from '@angular/router';
 import {UnitRole} from 'src/app/api/models/doubtfire-model';
 import {Task} from 'src/app/api/models/task';
@@ -14,6 +16,7 @@ import {TaskService} from 'src/app/api/services/task.service';
 import {UserService} from 'src/app/api/services/user.service';
 import {FileDownloaderService} from 'src/app/common/file-downloader/file-downloader.service';
 import {TaskAssessmentModalService} from 'src/app/common/modals/task-assessment-modal/task-assessment-modal.service';
+import {UnsavedAnnotationsService} from 'src/app/tasks/task-annotations/unsaved-annotations.service';
 import {SelectedTaskService} from '../../selected-task.service';
 import {DashboardViews} from '../../selected-task.service';
 
@@ -46,6 +49,7 @@ export class TaskDashboardComponent implements OnInit, OnChanges {
   public currentView: DashboardViews;
   public currentIndex = 0;
   public showSubmissionPdf = true;
+  @ViewChild(MatTabGroup) private tabGroup?: MatTabGroup;
 
   private requestedDestination?: Params;
   private openedAssessmentId?: number;
@@ -75,6 +79,7 @@ export class TaskDashboardComponent implements OnInit, OnChanges {
     private userService: UserService,
     private taskAssessmentModal: TaskAssessmentModalService,
     public selectedTaskService: SelectedTaskService,
+    @Optional() private unsavedAnnotations?: UnsavedAnnotationsService,
   ) {}
 
   ngOnInit(): void {
@@ -141,14 +146,29 @@ export class TaskDashboardComponent implements OnInit, OnChanges {
 
   setSelectedDashboardView(view: DashboardViews): void {
     const nextView = this.canAccessDashboardView(view) ? view : DashboardViews.details;
-    this.selectedTaskService.currentView$.next(nextView);
+    if (
+      this.currentView === DashboardViews.annotations &&
+      nextView !== DashboardViews.annotations &&
+      !(this.unsavedAnnotations?.canLeave() ?? true)
+    ) {
+      const keepIndex = this.tabIndexForView(this.currentView);
+      this.currentIndex = keepIndex;
+      if (this.tabGroup) {
+        this.tabGroup.selectedIndex = keepIndex;
+      }
+      return;
+    }
+    this.selectedTaskService.currentView$?.next(nextView);
     this.currentView = nextView;
     this.currentIndex = this.tabIndexForView(nextView);
   }
 
   public toggleSubmissionView(): void {
-    this.showSubmissionPdf = !this.submissionPdfVisible;
+    const nextShowPdf = !this.submissionPdfVisible;
     this.setSelectedDashboardView(DashboardViews.submission);
+    if (this.currentView === DashboardViews.submission) {
+      this.showSubmissionPdf = nextShowPdf;
+    }
   }
 
   public get submissionPdfVisible(): boolean {

@@ -182,11 +182,11 @@
       }
       @case (DashboardViews.annotations) {
         @if (task.hasPdf) {
-          <f-task-annotations-view
+          <f-task-annotations-tab
             class="block h-full"
             [canAnnotate]="canManageStaffTask"
             [task]="task"
-          ></f-task-annotations-view>
+          ></f-task-annotations-tab>
         } @else {
           <div class="flex size-full flex-col items-center justify-center">
             <mat-icon class="empty-state-icon">subtitles_off</mat-icon>

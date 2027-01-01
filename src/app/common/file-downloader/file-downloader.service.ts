@@ -1,5 +1,6 @@
 import {HttpClient, HttpResponse} from '@angular/common/http';
 import {Injectable} from '@angular/core';
+import {Subscription} from 'rxjs';
 import {AlertService} from '../services/alert.service';
 
 interface FileDownloaderData {
@@ -10,6 +11,7 @@ interface FileDownloaderData {
   failure: (error: any) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   binaryData: Blob[];
+  subscription?: Subscription;
 }
 
 @Injectable({
@@ -54,7 +56,7 @@ export class FileDownloaderService {
           // If the end is less than the total size, we need to request the next part
           if (end + 1 < totalSize) {
             const rangeHeader = {Range: `bytes=${end + 1}-${totalSize}`};
-            this.httpClient
+            const nextSub = this.httpClient
               .get(data.url, {responseType: 'blob', observe: 'response', headers: rangeHeader})
               .subscribe({
                 next: (response2) => {
@@ -67,6 +69,7 @@ export class FileDownloaderService {
                   }
                 },
               });
+            data.subscription?.add(nextSub);
             return;
           } else {
             // we have all of the data, so we can report success
@@ -106,26 +109,32 @@ export class FileDownloaderService {
     url: string,
     success: (url: string, response: HttpResponse<Blob>) => void,
     failure: (error) => void,
-  ) {
+  ): Subscription {
     // Declare binary data outside of the subscription so that it can be accessed in the second requests when partial content is returned
     const binaryData = [];
+    const subscription = new Subscription();
 
-    this.httpClient.get(url, {responseType: 'blob', observe: 'response'}).subscribe({
-      next: (response) => {
-        this.processHttpResponse({
-          url: url,
-          response: response,
-          success: success,
-          failure: failure,
-          binaryData: binaryData,
-        });
-      },
-      error: (error) => {
-        if (failure) {
-          failure(error);
-        }
-      },
-    });
+    subscription.add(
+      this.httpClient.get(url, {responseType: 'blob', observe: 'response'}).subscribe({
+        next: (response) => {
+          this.processHttpResponse({
+            url: url,
+            response: response,
+            success: success,
+            failure: failure,
+            binaryData: binaryData,
+            subscription,
+          });
+        },
+        error: (error) => {
+          if (failure) {
+            failure(error);
+          }
+        },
+      }),
+    );
+
+    return subscription;
   }
 
   public releaseBlob(url: string): void {
